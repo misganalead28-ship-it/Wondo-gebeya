@@ -487,15 +487,18 @@ export default function App() {
       <div className="w-full max-w-md mx-auto min-h-screen flex flex-col relative">
         {/* STICKY GLASS HEADER & 3-WAY ROLE SWITCHER */}
         <header className="sticky top-0 z-30 glass-panel rounded-b-3xl px-4 pt-4 pb-3.5 mx-1.5 mt-1.5">
-          <div className="flex items-start justify-between gap-2 mb-1">
-            <div>
-              <h1 className="text-xl font-extrabold text-birr-ink tracking-tight leading-snug">
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="relative w-11 h-11 rounded-2xl bg-[#F6F2E6] border border-birr-gold/40 shadow-2xs overflow-hidden shrink-0">
+                <img
+                  src="/assets/aistudio/Gemini_Generated_Image_51d8d5e916fff7a5_1f7d18f7.jpeg"
+                  alt="አለታ ወንዶ ኦንላይን ማርኬት ሎጎ"
+                  className="aw-logo-mark-img"
+                />
+              </div>
+              <h1 className="text-[17px] font-extrabold text-birr-ink tracking-tight leading-tight min-w-0">
                 አለታ ወንዶ ኦንላይን ማርኬት
               </h1>
-              <p className="text-xs text-birr-ink/75 mt-0.5 flex items-center gap-1.5 font-semibold">
-                <i className="fa-solid fa-shield-halved text-birr-forest"></i>
-                <span>ታማኝ የአካባቢ ገበያ • ማንነቱ ስውር ግብይት</span>
-              </p>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-birr-forest/15 text-birr-forest border border-birr-forest/25">
@@ -519,6 +522,10 @@ export default function App() {
               </button>
             </div>
           </div>
+          <p className="text-xs text-birr-ink/75 mt-1 flex items-center gap-1.5 font-semibold">
+            <i className="fa-solid fa-shield-halved text-birr-forest shrink-0"></i>
+            <span>ታማኝ የአካባቢ ገበያ • ማንነቱ ስውር ግብይት</span>
+          </p>
 
           {/* Role Switcher (ገዢ / ሻጭ — ኤጀንት visible ONLY when unlocked by agent) */}
           <div
