@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Noto Sans Ethiopic", "Nyala", sans-serif;
+  --color-birr-paper: #F5F1E3;
+  --color-birr-sage: #4A7C59;
+  --color-birr-forest: #2D5A3C;
+  --color-birr-ink: #162E21;
+  --color-birr-gold: #C89D3C;
+  --color-birr-goldBright: #E5B94C;
+  --color-birr-crimson: #A83232;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* =====================================================================
+   ETHIOPIAN BIRR BANKNOTE GUILLOCHE & SECURITY ROSETTE BACKGROUND
+   ===================================================================== */
+body {
+  background-color: #F5F1E3;
+  color: #162E21;
+  font-family: "Noto Sans Ethiopic", "Nyala", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-image:
+    radial-gradient(circle at 12% 16%, rgba(45, 90, 60, 0.13) 0%, transparent 45%),
+    radial-gradient(circle at 88% 40%, rgba(200, 157, 60, 0.16) 0%, transparent 48%),
+    radial-gradient(circle at 24% 85%, rgba(74, 124, 89, 0.13) 0%, transparent 50%),
+    url("data:image/svg+xml,%3Csvg width='160' height='160' viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%232D5A3C' stroke-opacity='0.11' stroke-width='0.85'%3E%3Ccircle cx='80' cy='80' r='68'/%3E%3Ccircle cx='80' cy='80' r='56' stroke-dasharray='4 3'/%3E%3Ccircle cx='80' cy='80' r='42'/%3E%3Ccircle cx='80' cy='80' r='26' stroke='%23C89D3C' stroke-opacity='0.24'/%3E%3Cellipse cx='80' cy='80' rx='72' ry='28' transform='rotate(0 80 80)'/%3E%3Cellipse cx='80' cy='80' rx='72' ry='28' transform='rotate(30 80 80)'/%3E%3Cellipse cx='80' cy='80' rx='72' ry='28' transform='rotate(60 80 80)'/%3E%3Cellipse cx='80' cy='80' rx='72' ry='28' transform='rotate(90 80 80)'/%3E%3Cellipse cx='80' cy='80' rx='72' ry='28' transform='rotate(120 80 80)'/%3E%3Cellipse cx='80' cy='80' rx='72' ry='28' transform='rotate(150 80 80)'/%3E%3Cpath d='M0 80 Q 40 60, 80 80 T 160 80' stroke='%23C89D3C' stroke-opacity='0.18'/%3E%3Cpath d='M0 80 Q 40 100, 80 80 T 160 80' stroke='%23C89D3C' stroke-opacity='0.18'/%3E%3Cpath d='M80 0 Q 60 40, 80 80 T 80 160' stroke='%232D5A3C' stroke-opacity='0.12'/%3E%3Cpath d='M80 0 Q 100 40, 80 80 T 80 160' stroke='%232D5A3C' stroke-opacity='0.12'/%3E%3C/g%3E%3C/svg%3E");
+  background-attachment: fixed;
+  background-size: auto, auto, auto, 160px 160px;
+}
+
+/* =====================================================================
+   GLASSMORPHISM SURFACES
+   ===================================================================== */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(200, 157, 60, 0.35);
+  box-shadow: 0 8px 30px -6px rgba(22, 46, 33, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(200, 157, 60, 0.35);
+  box-shadow: 0 10px 26px -8px rgba(22, 46, 33, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.glass-card:hover {
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 14px 32px -8px rgba(22, 46, 33, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.glass-pill-inactive {
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+}
+
+.glass-input {
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(45, 90, 60, 0.24);
+  box-shadow: inset 0 1px 3px rgba(22, 46, 33, 0.04);
+}
+
+.glass-dark-ink {
+  background: linear-gradient(135deg, rgba(22, 46, 33, 0.93), rgba(45, 90, 60, 0.91));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(200, 157, 60, 0.45);
+  box-shadow: 0 12px 28px -6px rgba(22, 46, 33, 0.25);
+}
+
+.birr-security-ribbon {
+  height: 5px;
+  background: linear-gradient(
+    90deg,
+    #2D5A3C 0%,
+    #4A7C59 32%,
+    #C89D3C 50%,
+    #E5B94C 68%,
+    #A83232 88%,
+    #2D5A3C 100%
+  );
+}
+
+.fade-in {
+  animation: fadeIn 0.24s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}

@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>አለታ ወንዶ ኦንላይን ማርኬት</title>
+  
+  <!-- Google Fonts: Noto Sans Ethiopic for crisp Amharic rendering -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Font Awesome for crisp icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Ethiopic"', 'Nyala', 'sans-serif'],
+          },
+          colors: {
+            birr: {
+              paper: '#F6F3E8',      // Warm Ethiopian Birr banknote cream paper
+              sage: '#4A7C59',       // Banknote olive-sage green
+              forest: '#2D5A3C',     // Primary Birr emerald/forest green
+              ink: '#162E21',        // Deep banknote ink dark green-charcoal
+              mint: '#E3EFE7',       // Soft translucent green tint
+              gold: '#C89D3C',       // Metallic banknote ochre/gold accent
+              goldBright: '#E5B94C', // Highlight gold
+              goldSoft: '#FBF5E6',   // Soft gold paper tint
+              crimson: '#A83232'     // Banknote security red accent
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Hide scrollbars cleanly on horizontal category pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* =====================================================================
+       ETHIOPIAN BIRR BANKNOTE GUILLOCHE & SECURITY ROSETTE BACKGROUND
+       ===================================================================== */
+    body {
+      background-color: #F6F3E8;
+      color: #162E21;
+      -webkit-tap-highlight-color: transparent;
+      background-image:
+        radial-gradient(circle at 15% 18%, rgba(45, 90, 60, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 85% 42%, rgba(200, 157, 60, 0.15) 0%, transparent 48%),
+        radial-gradient(circle at 25% 82%, rgba(74, 124, 89, 0.12) 0%, transparent 50%),
+        url("data:image/svg+xml,%3Csvg width='160' height='160' viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%232D5A3C' stroke-opacity='0.11' stroke-width='0.85'%3E%3Ccircle cx='80' cy='80' r='68'/%3E%3Ccircle cx='80' cy='80' r='56' stroke-dasharray='4 3'/%3E%3Ccircle cx='80' cy='80' r='42'/%3E%3Ccircle cx='80' cy='80' r='26' stroke='%23C89D3C' stroke-opacity='0.22'/%3E%3Cellipse cx='80' cy='80' rx='72' ry='28' transform='rotate(0 80 80)'/%3E%3Cellipse cx='80' cy='80' rx='72' ry='28' transform='rotate(30 80 80)'/%3E%3Cellipse cx='80' cy='80' rx='72' ry='28' transform='rotate(60 80 80)'/%3E%3Cellipse cx='80' cy='80' rx='72' ry='28' transform='rotate(90 80 80)'/%3E%3Cellipse cx='80' cy='80' rx='72' ry='28' transform='rotate(120 80 80)'/%3E%3Cellipse cx='80' cy='80' rx='72' ry='28' transform='rotate(150 80 80)'/%3E%3Cpath d='M0 80 Q 40 60, 80 80 T 160 80' stroke='%23C89D3C' stroke-opacity='0.18'/%3E%3Cpath d='M0 80 Q 40 100, 80 80 T 160 80' stroke='%23C89D3C' stroke-opacity='0.18'/%3E%3Cpath d='M80 0 Q 60 40, 80 80 T 80 160' stroke='%232D5A3C' stroke-opacity='0.12'/%3E%3Cpath d='M80 0 Q 100 40, 80 80 T 80 160' stroke='%232D5A3C' stroke-opacity='0.12'/%3E%3C/g%3E%3C/svg%3E");
+      background-attachment: fixed;
+      background-size: auto, auto, auto, 160px 160px;
+    }
+
+    /* =====================================================================
+       GLASSMORPHISM SURFACES (FROSTED TRANSLUCENT CARDS & BARS)
+       ===================================================================== */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 8px 30px -6px rgba(22, 46, 33, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 10px 26px -8px rgba(22, 46, 33, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .glass-card:hover {
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 14px 32px -8px rgba(22, 46, 33, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .glass-pill-inactive {
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+    }
+
+    .glass-input {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(45, 90, 60, 0.22);
+      box-shadow: inset 0 1px 3px rgba(22, 46, 33, 0.04);
+    }
+
+    .glass-dark-ink {
+      background: linear-gradient(135deg, rgba(22, 46, 33, 0.92), rgba(45, 90, 60, 0.9));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(200, 157, 60, 0.45);
+      box-shadow: 0 12px 28px -6px rgba(22, 46, 33, 0.25);
+    }
+
+    /* Ethiopian Birr Security Foil & Tricolor Guilloche Ribbon */
+    .birr-security-ribbon {
+      height: 5px;
+      background: linear-gradient(
+        90deg,
+        #2D5A3C 0%,
+        #4A7C59 32%,
+        #C89D3C 50%,
+        #E5B94C 68%,
+        #A83232 88%,
+        #2D5A3C 100%
+      );
+    }
+
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col justify-between pb-24">
+
+  <!-- Main App Wrapper centered for mobile-first experience -->
+  <div class="w-full max-w-md mx-auto min-h-screen flex flex-col relative">
+
+    <!-- Top Glassmorphic Header & Role Switcher -->
+    <header class="sticky top-0 z-30 glass-panel rounded-b-3xl px-4 pt-4 pb-3.5 mx-1.5 mt-1.5">
+      <!-- App Title & Location Badge -->
+      <div class="flex items-start justify-between gap-2 mb-1">
+        <div>
+          <h1 class="text-xl font-extrabold text-birr-ink tracking-tight leading-snug">
+            አለታ ወንዶ ኦንላይን ማርኬት
+          </h1>
+          <p class="text-xs text-birr-ink/75 mt-0.5 flex items-center gap-1.5 font-medium">
+            <i class="fa-solid fa-location-dot text-birr-forest"></i>
+            <span>ናሙና፦ ሦስቱን ተጠቃሚዎች ለመሞከር ሚናውን ይቀይሩ</span>
+          </p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-birr-forest/15 text-birr-forest border border-birr-forest/25 shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-birr-forest animate-pulse"></span>
+          አለታ ወንዶ
+        </span>
+      </div>
+
+      <!-- 3-Way Role Switcher (ገዢ / ሻጭ / ኤጀንት) -->
+      <div class="grid grid-cols-3 gap-1.5 mt-3 bg-birr-ink/10 backdrop-blur-md p-1 rounded-2xl border border-white/60" role="tablist">
+        <button onclick="switchRole('buyer')" id="role-btn-buyer"
+          class="role-tab py-2.5 px-2 rounded-xl text-sm font-extrabold transition-all duration-200 flex items-center justify-center gap-1.5 bg-birr-ink text-white shadow-sm">
+          <i class="fa-solid fa-bag-shopping text-xs text-birr-goldBright"></i>
+          <span>ገዢ</span>
+        </button>
+        <button onclick="switchRole('seller')" id="role-btn-seller"
+          class="role-tab py-2.5 px-2 rounded-xl text-sm font-bold transition-all duration-200 flex items-center justify-center gap-1.5 text-birr-ink hover:bg-white/50">
+          <i class="fa-solid fa-store text-xs text-birr-forest"></i>
+          <span>ሻጭ</span>
+        </button>
+        <button onclick="switchRole('agent')" id="role-btn-agent"
+          class="role-tab py-2.5 px-2 rounded-xl text-sm font-bold transition-all duration-200 flex items-center justify-center gap-1.5 text-birr-ink hover:bg-white/50">
+          <i class="fa-solid fa-shield-halved text-xs text-birr-gold"></i>
+          <span>ኤጀንት</span>
+        </button>
+      </div>
+
+      <!-- Frosted Privacy & Trust Banner -->
+      <div class="mt-3 bg-white/55 backdrop-blur-md border border-birr-gold/40 rounded-2xl px-3 py-2 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-full bg-birr-gold/20 border border-birr-gold/50 flex items-center justify-center text-birr-ink shrink-0">
+            <i class="fa-solid fa-user-secret text-xs"></i>
+          </div>
+          <div class="leading-tight">
+            <p class="text-[11px] font-extrabold text-birr-ink">
+              ገዢ <span class="text-birr-gold">↔</span> ኤጀንት <span class="text-birr-gold">↔</span> ሻጭ
+            </p>
+            <p class="text-[11px] text-birr-ink/75 font-medium">
+              ማንነቱ ስውር እና በኤጀንት የተረጋገጠ አስተማማኝ ግብይት
+            </p>
+          </div>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-gradient-to-r from-birr-gold to-birr-goldBright text-birr-ink shadow-2xs shrink-0">
+          100% ዋስትና
+        </span>
+      </div>
+    </header>
+
+    <!-- Dynamic Glassmorphic Toast Notification -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm pointer-events-none transition-all duration-300 opacity-0 -translate-y-4">
+      <div id="toast-box" class="glass-dark-ink text-white px-4 py-3 rounded-2xl flex items-center gap-3 text-sm font-semibold">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-birr-goldBright text-base"></i>
+        <span id="toast-message">መልዕክት</span>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 px-4 pt-3.5 pb-6">
+
+      <!-- ========================================================= -->
+      <!-- VIEW 1: BUYER MARKETPLACE & MY ORDERS (ገዢ)                -->
+      <!-- ========================================================= -->
+      <section id="view-buyer" class="fade-in">
+        
+        <!-- Sub-view A: Marketplace Feed (ገበያ) -->
+        <div id="buyer-tab-market">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-lg font-extrabold text-birr-ink">ገበያ</h2>
+            <span id="listing-count" class="text-xs font-bold text-birr-forest bg-white/60 backdrop-blur-xs px-2.5 py-1 rounded-full border border-white/70">
+              4 ዕቃዎች ተገኝተዋል
+            </span>
+          </div>
+
+          <!-- Glassmorphic Search Input -->
+          <div class="relative mb-3">
+            <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-birr-forest/70 text-sm"></i>
+            <input type="text" id="search-input" oninput="renderMarketplace()"
+              placeholder="ገበያ ውስጥ ይፈልጉ... (ለምሳሌ፡ ቤት፣ ቪትዝ፣ ሶፋ)"
+              class="w-full glass-input rounded-2xl py-3 pr-10 pl-4 text-sm text-birr-ink placeholder-birr-ink/50 focus:outline-none focus:border-birr-forest focus:ring-2 focus:ring-birr-forest/20 transition-all" />
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-3">
+            <button onclick="setCategory('ሁሉም')" class="cat-pill active shrink-0 px-4 py-2 rounded-xl text-xs font-extrabold bg-birr-ink text-white border border-birr-ink shadow-xs transition-all">
+              ሁሉም
+            </button>
+            <button onclick="setCategory('ቤት')" class="cat-pill shrink-0 px-4 py-2 rounded-xl text-xs font-bold text-birr-ink glass-pill-inactive hover:border-birr-forest transition-all">
+              ቤት
+            </button>
+            <button onclick="setCategory('መኪና')" class="cat-pill shrink-0 px-4 py-2 rounded-xl text-xs font-bold text-birr-ink glass-pill-inactive hover:border-birr-forest transition-all">
+              መኪና
+            </button>
+            <button onclick="setCategory('ያገለገለ ዕቃ')" class="cat-pill shrink-0 px-4 py-2 rounded-xl text-xs font-bold text-birr-ink glass-pill-inactive hover:border-birr-forest transition-all">
+              ያገለገለ ዕቃ
+            </button>
+            <button onclick="setCategory('ሌሎች')" class="cat-pill shrink-0 px-4 py-2 rounded-xl text-xs font-bold text-birr-ink glass-pill-inactive hover:border-birr-forest transition-all">
+              ሌሎች
+            </button>
+          </div>
+
+          <!-- Marketplace Product Cards List -->
+          <div id="marketplace-grid" class="space-y-4">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+        <!-- Sub-view B: My Orders (ትዕዛዞቼ) -->
+        <div id="buyer-tab-orders" class="hidden fade-in">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-birr-ink">ትዕዛዞቼ</h2>
+              <p class="text-xs text-birr-ink/75 font-medium">በኤጀንት በኩል የተላኩ የግዢ ጥያቄዎችዎ</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-birr-forest/15 text-birr-forest border border-birr-forest/25 text-xs font-extrabold">
+              ማንነትዎ የተጠበቀ ነው
+            </span>
+          </div>
+
+          <div id="orders-list" class="space-y-3">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 2: SELLER DASHBOARD & POSTING FORM (ሻጭ)            -->
+      <!-- ========================================================= -->
+      <section id="view-seller" class="hidden fade-in space-y-5">
+        <div class="glass-card rounded-3xl overflow-hidden">
+          <div class="birr-security-ribbon"></div>
+          <div class="p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 class="text-base font-extrabold text-birr-ink">አዲስ ዕቃ ወይም ንብረት ይለጥፉ</h2>
+                <p class="text-xs text-birr-ink/75">ስልክ ቁጥርዎ ለገዢዎች አይታይም፤ ኤጀንቱ ብቻ ያገናኝዎታል</p>
+              </div>
+              <span class="w-9 h-9 rounded-2xl bg-birr-forest/15 border border-birr-forest/25 text-birr-forest flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-plus text-sm"></i>
+              </span>
+            </div>
+
+            <form id="seller-form" onsubmit="handlePostItem(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-birr-ink mb-1">የዕቃው / ንብረቱ ስም *</label>
+                <input type="text" id="item-title" required placeholder="ለምሳሌ፡ ባለ 2 ክፍል ዘመናዊ ቤት"
+                  class="w-full glass-input rounded-xl px-3.5 py-2.5 text-sm text-birr-ink focus:outline-none focus:border-birr-forest" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-bold text-birr-ink mb-1">ዋጋ (በብር) *</label>
+                  <input type="number" id="item-price" required min="1" placeholder="ለምሳሌ፡ 150000"
+                    class="w-full glass-input rounded-xl px-3.5 py-2.5 text-sm text-birr-ink focus:outline-none focus:border-birr-forest" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-birr-ink mb-1">ምድብ *</label>
+                  <select id="item-category"
+                    class="w-full glass-input rounded-xl px-3 py-2.5 text-sm text-birr-ink focus:outline-none focus:border-birr-forest">
+                    <option value="ቤት">ቤት</option>
+                    <option value="መኪና">መኪና</option>
+                    <option value="ያገለገለ ዕቃ">ያገለገለ ዕቃ</option>
+                    <option value="ሌሎች">ሌሎች</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-bold text-birr-ink mb-1">ሰፈር / አካባቢ *</label>
+                  <select id="item-location"
+                    class="w-full glass-input rounded-xl px-3 py-2.5 text-sm text-birr-ink focus:outline-none focus:border-birr-forest">
+                    <option value="አለታ ወንዶ መሃል ከተማ">አለታ ወንዶ መሃል ከተማ</option>
+                    <option value="ዳላ ሰፈር">ዳላ ሰፈር</option>
+                    <option value="ጩኮ መንገድ">ጩኮ መንገድ</option>
+                    <option value="መናኸሪያ አካባቢ">መናኸሪያ አካባቢ</option>
+                    <option value="ወንዶ ገነት መገንጠያ">ወንዶ ገነት መገንጠያ</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-birr-ink mb-1">ምስል / ምልክት</label>
+                  <select id="item-emoji"
+                    class="w-full glass-input rounded-xl px-3 py-2.5 text-sm text-birr-ink focus:outline-none focus:border-birr-forest">
+                    <option value="🏠">🏠 መኖሪያ ቤት</option>
+                    <option value="🚗">🚗 መኪና</option>
+                    <option value="🛋️">🛋️ የቤት ዕቃ</option>
+                    <option value="📱">📱 ኤሌክትሮኒክስ</option>
+                    <option value="🌾">🌾 የእርሻ / ሌሎች</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-birr-ink mb-1">አጭር መግለጫ</label>
+                <textarea id="item-desc" rows="2" placeholder="የዕቃውን ሁኔታ፣ ስፋት ወይም ተጨማሪ መረጃ እዚህ ይጻፉ..."
+                  class="w-full glass-input rounded-xl px-3.5 py-2 text-sm text-birr-ink focus:outline-none focus:border-birr-forest"></textarea>
+              </div>
+
+              <button type="submit"
+                class="w-full bg-gradient-to-r from-birr-forest to-birr-sage hover:from-birr-ink hover:to-birr-forest active:scale-[0.99] text-white font-extrabold py-3.5 px-4 rounded-xl text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                <i class="fa-solid fa-paper-plane text-birr-goldBright"></i>
+                <span>በኤጀንት ማረጋገጫ ገበያ ላይ ይልቀቁ</span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Seller's Active Listings -->
+        <div>
+          <h3 class="text-sm font-extrabold text-birr-ink mb-2.5 flex items-center justify-between">
+            <span>እርስዎ የለጠፏቸው ዕቃዎች</span>
+            <span id="seller-count" class="text-xs font-extrabold text-birr-forest bg-white/70 border border-birr-forest/25 px-2.5 py-0.5 rounded-full">0</span>
+          </h3>
+          <div id="seller-listings-container" class="space-y-2.5">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3: AGENT MEDIATION & COMMISSION PORTAL (ኤጀንት)       -->
+      <!-- ========================================================= -->
+      <section id="view-agent" class="hidden fade-in space-y-4">
+        
+        <!-- Agent Banknote-Ink Glassmorphic Summary Card -->
+        <div class="glass-dark-ink text-white rounded-3xl p-4 relative overflow-hidden">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-gradient-to-r from-birr-gold to-birr-goldBright text-birr-ink mb-2">
+                <i class="fa-solid fa-certificate"></i> የተረጋገጠ ኤጀንት #AW-04
+              </span>
+              <h2 class="text-base font-extrabold">የኤጀንት ማጣሪያ እና ኮሚሽን ቋት</h2>
+              <p class="text-xs text-white/80 mt-0.5">የገዢ እና የሻጭን ማንነት በመጠበቅ ግብይቱን ያረጋግጡ</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 mt-4 pt-3 border-t border-white/15">
+            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-2.5 border border-white/15">
+              <p class="text-[11px] text-white/75">ጠቅላላ የተገኘ ኮሚሽን (2%)</p>
+              <p id="agent-total-commission" class="text-base font-extrabold text-birr-goldBright mt-0.5">0 ብር</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-2.5 border border-white/15">
+              <p class="text-[11px] text-white/75">ማረጋገጫ የሚጠብቁ</p>
+              <p id="agent-pending-count" class="text-base font-extrabold text-white mt-0.5">0 ጥያቄዎች</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pending Buyer-Seller Deals for Agent Review -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-sm font-extrabold text-birr-ink">የቀረቡ የግዢ እና የሽያጭ ጥያቄዎች</h3>
+            <span class="text-[11px] font-bold text-birr-forest bg-white/60 px-2 py-0.5 rounded-full">ኮሚሽን፡ 2% ቋሚ</span>
+          </div>
+
+          <div id="agent-deals-list" class="space-y-3">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Fixed Glassmorphic Bottom Navigation Bar (ገበያ / ትዕዛዞቼ) -->
+    <nav class="fixed bottom-2 left-1/2 -translate-x-1/2 w-[94%] max-w-[432px] glass-panel rounded-2xl px-3 py-2 z-30">
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="switchBottomTab('market')" id="nav-btn-market"
+          class="py-3 px-4 rounded-xl text-sm font-extrabold transition-all flex items-center justify-center gap-2 bg-birr-ink text-white shadow-sm">
+          <i class="fa-solid fa-shop text-sm text-birr-goldBright"></i>
+          <span>ገበያ</span>
+        </button>
+        <button onclick="switchBottomTab('orders')" id="nav-btn-orders"
+          class="py-3 px-4 rounded-xl text-sm font-extrabold transition-all flex items-center justify-center gap-2 bg-white/60 text-birr-ink border border-white/80 hover:bg-white/85 relative">
+          <i class="fa-solid fa-clipboard-list text-sm text-birr-forest"></i>
+          <span>ትዕዛዞቼ</span>
+          <span id="orders-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-extrabold bg-gradient-to-r from-birr-gold to-birr-goldBright text-birr-ink shadow-2xs">
+            1
+          </span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- GLASSMORPHIC ORDER MODAL (በኤጀንት በኩል ለግዢ መጠየቂያ)       -->
+  <!-- ========================================================= -->
+  <div id="order-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-birr-ink/50 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-[#FBF9F2]/90 backdrop-blur-xl w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-white/80 fade-in">
+      <div class="birr-security-ribbon"></div>
+      
+      <div class="p-5">
+        <div class="flex items-start justify-between gap-3 mb-3">
+          <div>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-birr-forest/15 text-birr-forest border border-birr-forest/20 mb-1">
+              <i class="fa-solid fa-shield-check"></i> በኤጀንት የተጠበቀ ግብይት
+            </span>
+            <h3 id="modal-item-title" class="text-lg font-extrabold text-birr-ink leading-snug">
+              የዕቃ ስም
+            </h3>
+          </div>
+          <button onclick="closeOrderModal()" class="w-8 h-8 rounded-full bg-white/80 border border-gray-200 text-birr-ink hover:bg-white flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Item Price & Agent Fee Breakdown -->
+        <div class="bg-white/70 backdrop-blur-md border border-birr-gold/35 rounded-2xl p-3.5 mb-4 space-y-2">
+          <div class="flex justify-between text-xs text-birr-ink/80">
+            <span>የተጠየቀ ዋጋ፦</span>
+            <span id="modal-item-price" class="font-extrabold text-birr-forest text-sm">0 ብር</span>
+          </div>
+          <div class="flex justify-between text-xs text-birr-ink/80">
+            <span>የኤጀንት አገልግሎት ክፍያ (2%)፦</span>
+            <span id="modal-agent-fee" class="font-extrabold text-amber-800">0 ብር</span>
+          </div>
+          <div class="border-t border-birr-ink/10 pt-2 flex items-start gap-2 text-[11px] text-birr-ink/75">
+            <i class="fa-solid fa-lock text-birr-forest mt-0.5"></i>
+            <span>ስልክ ቁጥርዎ ለሻጩ በቀጥታ አይሰጥም። ኤጀንቱ ዕቃውን ካረጋገጠ በኋላ በአካል እንዲገናኙ ያደርጋል።</span>
+          </div>
+        </div>
+
+        <!-- Buyer Inquiry Form -->
+        <form onsubmit="submitBuyerOrder(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-birr-ink mb-1">የእርስዎ ስም (ለኤጀንቱ ብቻ የሚታይ) *</label>
+            <input type="text" id="buyer-name" required value="አቶ ዳዊት በቀለ"
+              class="w-full glass-input rounded-xl px-3.5 py-2.5 text-sm text-birr-ink focus:outline-none focus:border-birr-forest" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-birr-ink mb-1">ስልክ ቁጥር (ሚስጥራዊነቱ የተጠበቀ) *</label>
+            <input type="tel" id="buyer-phone" required value="0916-00-1122"
+              class="w-full glass-input rounded-xl px-3.5 py-2.5 text-sm text-birr-ink focus:outline-none focus:border-birr-forest" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-birr-ink mb-1">ለኤጀንቱ የሚላክ መልዕክት / የመጎብኛ ቀን</label>
+            <input type="text" id="buyer-note" placeholder="ለምሳሌ፡ ነገ ጠዋት በአካል ማየት እፈልጋለሁ"
+              class="w-full glass-input rounded-xl px-3.5 py-2.5 text-sm text-birr-ink focus:outline-none focus:border-birr-forest" />
+          </div>
+
+          <div class="pt-1 flex gap-2.5">
+            <button type="button" onclick="closeOrderModal()"
+              class="w-1/3 py-3 rounded-xl text-sm font-bold bg-white/80 border border-gray-200 text-birr-ink hover:bg-white transition-all">
+              ይቅር
+            </button>
+            <button type="submit"
+              class="w-2/3 py-3 rounded-xl text-sm font-extrabold bg-gradient-to-r from-birr-forest to-birr-sage hover:from-birr-ink hover:to-birr-forest text-white shadow-md transition-all flex items-center justify-center gap-2">
+              <i class="fa-solid fa-check-circle text-birr-goldBright"></i>
+              <span>ጥያቄውን ለኤጀንት ላክ</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC (STATE & INTERACTIVITY)                 -->
+  <!-- ========================================================= -->
+  <script>
+    // 1. Initial Realistic Data for Aleta Wondo Online Market
+    let listings = [
+      {
+        id: 101,
+        title: "ባለ 3 ክፍል መኖሪያ ቤት",
+        price: 2500000,
+        category: "ቤት",
+        location: "አለታ ወንዶ መሃል ከተማ",
+        emoji: "🏠",
+        description: "ሰፊ ግቢ ያለው፣ ውሃና መብራት የተሟላለት፣ በአስፋልት ዳር የሚገኝ ንጹህ ባለ 3 ክፍል መኖሪያ ቤት።",
+        sellerCode: "ሻጭ #AW-882 (ማንነቱ ስውር)",
+        verified: true,
+        isUserPosted: false
+      },
+      {
+        id: 102,
+        title: "ቶዮታ ቪትዝ 2008",
+        price: 1400000,
+        category: "መኪና",
+        location: "ጩኮ መንገድ",
+        emoji: "🚗",
+        description: "አውቶማቲክ ማርሽ፣ ሞተሩ ፍጹም ያልተነካ፣ ቆዳ ወንበር እና አዲስ ጎማ ያለው የቤት መኪና።",
+        sellerCode: "ሻጭ #AW-419 (ማንነቱ ስውር)",
+        verified: true,
+        isUserPosted: false
+      },
+      {
+        id: 103,
+        title: "ዘመናዊ ባለ 7 መቀመጫ ኤል-ሼፕ ሶፋ",
+        price: 48000,
+        category: "ያገለገለ ዕቃ",
+        location: "ዳላ ሰፈር",
+        emoji: "🛋️",
+        description: "ለ6 ወር ብቻ በጥንቃቄ የተያዘ፣ ጠንካራ የወይራ እንጨት መሠረት ያለው ንጹህ የሳሎን ሶፋ።",
+        sellerCode: "ሻጭ #AW-305 (ማንነቱ ስውር)",
+        verified: true,
+        isUserPosted: false
+      },
+      {
+        id: 104,
+        title: "ሳምሰንግ ጋላክሲ A54 5G (256GB)",
+        price: 36500,
+        category: "ሌሎች",
+        location: "መናኸሪያ አካባቢ",
+        emoji: "📱",
+        description: "ከነሙሉ ሳጥኑ እና ኦሪጅናል ቻርጀሩ፣ ምንም ጭረት የሌለበት ዘመናዊ ስልክ።",
+        sellerCode: "ሻጭ #AW-910 (ማንነቱ ስውር)",
+        verified: true,
+        isUserPosted: false
+      }
+    ];
+
+    // Pre-populated sample order so 'ትዕዛዞቼ' and 'ኤጀንት' tabs demonstrate workflow immediately
+    let orders = [
+      {
+        orderId: "ORD-741",
+        itemId: 102,
+        itemTitle: "ቶዮታ ቪትዝ 2008",
+        price: 1400000,
+        commission: 28000,
+        location: "ጩኮ መንገድ",
+        buyerName: "አቶ ዳዊት በቀለ",
+        buyerPhone: "0916-00-1122",
+        note: "ቅዳሜ ጠዋት መኪናውን ከባለሙያ ጋር ማየት እፈልጋለሁ",
+        status: "pending",
+        timestamp: "ዛሬ፣ 9:30 ጠዋት"
+      }
+    ];
+
+    let currentRole = 'buyer';
+    let currentCategory = 'ሁሉም';
+    let currentBottomTab = 'market';
+    let selectedItemForOrder = null;
+
+    // Helper: Format ETB currency cleanly
+    function formatBirr(amount) {
+      return Number(amount).toLocaleString('en-US') + " ብር";
+    }
+
+    // Helper: Show non-intrusive toast message
+    let toastTimeout;
+    function showToast(message, isGold = false) {
+      const container = document.getElementById('toast-container');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-message');
+      
+      text.textContent = message;
+      icon.className = isGold 
+        ? "fa-solid fa-shield-halved text-birr-goldBright text-base"
+        : "fa-solid fa-circle-check text-emerald-300 text-base";
+
+      container.classList.remove('opacity-0', '-translate-y-4');
+      container.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        container.classList.remove('opacity-100', 'translate-y-0');
+        container.classList.add('opacity-0', '-translate-y-4');
+      }, 3200);
+    }
+
+    // 2. Role Switcher (ገዢ / ሻጭ / ኤጀንት)
+    function switchRole(role) {
+      currentRole = role;
+
+      ['buyer', 'seller', 'agent'].forEach(r => {
+        const btn = document.getElementById(`role-btn-${r}`);
+        if (r === role) {
+          btn.className = "role-tab py-2.5 px-2 rounded-xl text-sm font-extrabold transition-all duration-200 flex items-center justify-center gap-1.5 bg-birr-ink text-white shadow-sm";
+        } else {
+          btn.className = "role-tab py-2.5 px-2 rounded-xl text-sm font-bold transition-all duration-200 flex items-center justify-center gap-1.5 text-birr-ink hover:bg-white/50";
+        }
+      });
+
+      document.getElementById('view-buyer').classList.toggle('hidden', role !== 'buyer');
+      document.getElementById('view-seller').classList.toggle('hidden', role !== 'seller');
+      document.getElementById('view-agent').classList.toggle('hidden', role !== 'agent');
+
+      if (role === 'buyer') {
+        renderMarketplace();
+        renderOrders();
+      } else if (role === 'seller') {
+        renderSellerListings();
+      } else if (role === 'agent') {
+        renderAgentPortal();
+      }
+    }
+
+    // 3. Bottom Navigation Switcher (ገበያ / ትዕዛዞቼ)
+    function switchBottomTab(tab) {
+      currentBottomTab = tab;
+
+      if (currentRole !== 'buyer') {
+        switchRole('buyer');
+      }
+
+      const marketBtn = document.getElementById('nav-btn-market');
+      const ordersBtn = document.getElementById('nav-btn-orders');
+
+      if (tab === 'market') {
+        document.getElementById('buyer-tab-market').classList.remove('hidden');
+        document.getElementById('buyer-tab-orders').classList.add('hidden');
+        
+        marketBtn.className = "py-3 px-4 rounded-xl text-sm font-extrabold transition-all flex items-center justify-center gap-2 bg-birr-ink text-white shadow-sm";
+        ordersBtn.className = "py-3 px-4 rounded-xl text-sm font-extrabold transition-all flex items-center justify-center gap-2 bg-white/60 text-birr-ink border border-white/80 hover:bg-white/85 relative";
+      } else {
+        document.getElementById('buyer-tab-market').classList.add('hidden');
+        document.getElementById('buyer-tab-orders').classList.remove('hidden');
+        
+        ordersBtn.className = "py-3 px-4 rounded-xl text-sm font-extrabold transition-all flex items-center justify-center gap-2 bg-birr-ink text-white shadow-sm relative";
+        marketBtn.className = "py-3 px-4 rounded-xl text-sm font-extrabold transition-all flex items-center justify-center gap-2 bg-white/60 text-birr-ink border border-white/80 hover:bg-white/85";
+        renderOrders();
+      }
+    }
+
+    // 4. Category Filtering
+    function setCategory(cat) {
+      currentCategory = cat;
+      const pills = document.querySelectorAll('.cat-pill');
+      pills.forEach(pill => {
+        if (pill.textContent.trim() === cat) {
+          pill.className = "cat-pill active shrink-0 px-4 py-2 rounded-xl text-xs font-extrabold bg-birr-ink text-white border border-birr-ink shadow-xs transition-all";
+        } else {
+          pill.className = "cat-pill shrink-0 px-4 py-2 rounded-xl text-xs font-bold text-birr-ink glass-pill-inactive hover:border-birr-forest transition-all";
+        }
+      });
+      renderMarketplace();
+    }
+
+    // 5. Render Glassmorphic Marketplace Cards
+    function renderMarketplace() {
+      const grid = document.getElementById('marketplace-grid');
+      const searchQuery = document.getElementById('search-input').value.trim().toLowerCase();
+
+      const filtered = listings.filter(item => {
+        const matchesCat = currentCategory === 'ሁሉም' || item.category === currentCategory;
+        const matchesSearch = item.title.toLowerCase().includes(searchQuery) ||
+                              item.location.toLowerCase().includes(searchQuery) ||
+                              item.description.toLowerCase().includes(searchQuery);
+        return matchesCat && matchesSearch;
+      });
+
+      document.getElementById('listing-count').textContent = `${filtered.length} ዕቃዎች ተገኝተዋል`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="glass-card rounded-3xl p-8 text-center">
+            <div class="w-12 h-12 rounded-full bg-birr-forest/15 text-birr-forest flex items-center justify-center mx-auto mb-3">
+              <i class="fa-solid fa-magnifying-glass text-lg"></i>
+            </div>
+            <p class="text-sm font-extrabold text-birr-ink">ምንም የሚመሳሰል ዕቃ አልተገኘም</p>
+            <p class="text-xs text-birr-ink/70 mt-1">እባክዎ ሌላ ቃል ይሞክሩ ወይም "ሁሉም" የሚለውን ይምረጡ</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <article class="glass-card rounded-3xl overflow-hidden">
+          <!-- Ethiopian Birr Banknote Security Ribbon -->
+          <div class="birr-security-ribbon"></div>
+          
+          <div class="p-4">
+            <!-- Top Metadata Row: Category & Verified Seller Tag -->
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-extrabold bg-white/75 border border-white text-birr-ink">
+                <span>${item.emoji}</span>
+                <span>${item.category}</span>
+              </span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-birr-forest/15 text-birr-forest border border-birr-forest/25">
+                <i class="fa-solid fa-circle-check text-[10px]"></i>
+                <span>በኤጀንት የተረጋገጠ</span>
+              </span>
+            </div>
+
+            <!-- Title & Banknote-Emerald Price -->
+            <h3 class="text-base font-extrabold text-birr-ink leading-snug mb-1">
+              ${item.title}
+            </h3>
+            <div class="inline-block px-3 py-1 rounded-xl bg-birr-forest/10 border border-birr-forest/20 mb-2.5">
+              <p class="text-lg font-extrabold text-birr-forest tracking-tight">
+                ${formatBirr(item.price)}
+              </p>
+            </div>
+
+            <!-- Description -->
+            <p class="text-xs text-birr-ink/80 leading-relaxed mb-3 font-medium">
+              ${item.description}
+            </p>
+
+            <!-- Location & Seller Privacy Code -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 pb-3 border-t border-birr-ink/10 text-[11px]">
+              <span class="inline-flex items-center gap-1 font-bold text-birr-ink">
+                <i class="fa-solid fa-location-dot text-birr-forest"></i>
+                ${item.location}
+              </span>
+              <span class="inline-flex items-center gap-1 font-semibold text-birr-ink/70">
+                <i class="fa-solid fa-user-shield text-birr-gold"></i>
+                ${item.sellerCode}
+              </span>
+            </div>
+
+            <!-- Full-width Harmonized Banknote-Green CTA Button -->
+            <button onclick="openOrderModal(${item.id})"
+              class="w-full bg-gradient-to-r from-birr-forest to-birr-sage hover:from-birr-ink hover:to-birr-forest active:scale-[0.99] text-white font-extrabold py-3.5 px-4 rounded-2xl text-sm shadow-md transition-all flex items-center justify-center gap-2">
+              <i class="fa-solid fa-handshake text-birr-goldBright"></i>
+              <span>ለግዢ ይጠይቁ</span>
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // 6. Order Modal Handlers
+    function openOrderModal(itemId) {
+      const item = listings.find(i => i.id === itemId);
+      if (!item) return;
+
+      selectedItemForOrder = item;
+      const agentFee = Math.round(item.price * 0.02);
+
+      document.getElementById('modal-item-title').textContent = item.title;
+      document.getElementById('modal-item-price').textContent = formatBirr(item.price);
+      document.getElementById('modal-agent-fee').textContent = formatBirr(agentFee);
+
+      const modal = document.getElementById('order-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeOrderModal() {
+      const modal = document.getElementById('order-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      selectedItemForOrder = null;
+    }
+
+    function submitBuyerOrder(e) {
+      e.preventDefault();
+      if (!selectedItemForOrder) return;
+
+      const buyerName = document.getElementById('buyer-name').value.trim();
+      const buyerPhone = document.getElementById('buyer-phone').value.trim();
+      const note = document.getElementById('buyer-note').value.trim() || "በአካል ለማየት እና ለመደራደር ዝግጁ ነኝ";
+
+      const newOrder = {
+        orderId: "ORD-" + Math.floor(100 + Math.random() * 900),
+        itemId: selectedItemForOrder.id,
+        itemTitle: selectedItemForOrder.title,
+        price: selectedItemForOrder.price,
+        commission: Math.round(selectedItemForOrder.price * 0.02),
+        location: selectedItemForOrder.location,
+        buyerName,
+        buyerPhone,
+        note,
+        status: "pending",
+        timestamp: "አሁን"
+      };
+
+      orders.unshift(newOrder);
+      updateOrdersBadge();
+      closeOrderModal();
+      document.getElementById('buyer-note').value = "";
+
+      showToast("የግዢ ጥያቄዎ ለኤጀንቱ በተሳካ ሁኔታ ተልኳል!");
+      switchBottomTab('orders');
+    }
+
+    function updateOrdersBadge() {
+      const badge = document.getElementById('orders-badge');
+      badge.textContent = orders.length;
+    }
+
+    // 7. Render Buyer Orders (ትዕዛዞቼ)
+    function renderOrders() {
+      const list = document.getElementById('orders-list');
+      updateOrdersBadge();
+
+      if (orders.length === 0) {
+        list.innerHTML = `
+          <div class="glass-card rounded-3xl p-8 text-center">
+            <p class="text-sm font-extrabold text-birr-ink">እስካሁን ምንም ትዕዛዝ አላስገቡም</p>
+            <p class="text-xs text-birr-ink/70 mt-1">ወደ ገበያ በመመለስ የሚፈልጉትን ዕቃ ይምረጡ</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = orders.map(ord => {
+        const isVerified = ord.status === 'verified';
+        return `
+          <div class="glass-card rounded-3xl p-4 ${isVerified ? 'border-birr-forest/45' : 'border-birr-gold/55'}">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-bold text-birr-ink/60">#${ord.orderId} • ${ord.timestamp}</span>
+              ${isVerified 
+                ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-birr-forest/15 text-birr-forest border border-birr-forest/25">
+                    <i class="fa-solid fa-circle-check"></i> በኤጀንት ተረጋግጧል
+                   </span>`
+                : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-birr-gold/25 text-birr-ink border border-birr-gold/45">
+                    <i class="fa-solid fa-clock text-amber-800"></i> በኤጀንት እየተጣራ ነው
+                   </span>`
+              }
+            </div>
+
+            <h3 class="text-base font-extrabold text-birr-ink">${ord.itemTitle}</h3>
+            <p class="text-sm font-extrabold text-birr-forest mt-0.5">${formatBirr(ord.price)}</p>
+            
+            <div class="mt-3 bg-white/60 backdrop-blur-xs rounded-2xl p-3 border border-white/80 text-xs text-birr-ink/80 space-y-1">
+              <p><span class="font-extrabold text-birr-ink">ቦታ፦</span> ${ord.location}</p>
+              <p><span class="font-extrabold text-birr-ink">መልዕክት፦</span> ${ord.note}</p>
+              <p class="pt-1 text-[11px] ${isVerified ? 'text-birr-forest font-extrabold' : 'text-amber-900 font-semibold'}">
+                ${isVerified 
+                  ? '✓ ኤጀንቱ ከሻጩ ጋር ተነጋግሯል፤ የመገናኛ ቀጠሮ ተይዟል (ስልክ፡ 0911-22-3344 - ኤጀንት ቢሮ)።' 
+                  : '⏳ ኤጀንቱ የንብረቱን ትክክለኛነት እያረጋገጠ ነው። ማንነትዎ ለሻጩ አልተገለጸም።'}
+              </p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 8. Seller Logic: Post New Item & Render Seller's Listings
+    function handlePostItem(e) {
+      e.preventDefault();
+
+      const title = document.getElementById('item-title').value.trim();
+      const price = parseInt(document.getElementById('item-price').value, 10);
+      const category = document.getElementById('item-category').value;
+      const location = document.getElementById('item-location').value;
+      const emoji = document.getElementById('item-emoji').value;
+      const description = document.getElementById('item-desc').value.trim() || "በጥሩ ሁኔታ ላይ የሚገኝ፣ በኤጀንት በኩል ለሽያጭ የቀረበ።";
+
+      const newItem = {
+        id: Date.now(),
+        title,
+        price,
+        category,
+        location,
+        emoji,
+        description,
+        sellerCode: "ሻጭ #AW-NEW (እርስዎ - ማንነቱ ስውር)",
+        verified: true,
+        isUserPosted: true
+      };
+
+      listings.unshift(newItem);
+      document.getElementById('seller-form').reset();
+      
+      renderSellerListings();
+      showToast("ዕቃዎ በተሳካ ሁኔታ ገበያ ላይ ወጥቷል!");
+    }
+
+    function renderSellerListings() {
+      const container = document.getElementById('seller-listings-container');
+      const userItems = listings.filter(i => i.isUserPosted);
+      document.getElementById('seller-count').textContent = userItems.length;
+
+      if (userItems.length === 0) {
+        container.innerHTML = `
+          <div class="glass-card rounded-2xl border-dashed p-5 text-center text-xs font-medium text-birr-ink/70">
+            እስካሁን አዲስ ዕቃ አልለጠፉም። ከላይ ያለውን ቅጽ በመሙላት ይሞክሩ።
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = userItems.map(item => `
+        <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span>${item.emoji}</span>
+              <h4 class="text-sm font-extrabold text-birr-ink">${item.title}</h4>
+            </div>
+            <p class="text-xs font-extrabold text-birr-forest mt-0.5">${formatBirr(item.price)} • ${item.location}</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-birr-forest/15 text-birr-forest border border-birr-forest/25 shrink-0">
+            ገበያ ላይ ነው
+          </span>
+        </div>
+      `).join('');
+    }
+
+    // 9. Agent Portal Logic: Verify Deals & Calculate Commission
+    function renderAgentPortal() {
+      const list = document.getElementById('agent-deals-list');
+      
+      const totalCommission = orders
+        .filter(o => o.status === 'verified')
+        .reduce((sum, o) => sum + o.commission, 0);
+      
+      const pendingCount = orders.filter(o => o.status === 'pending').length;
+
+      document.getElementById('agent-total-commission').textContent = formatBirr(totalCommission);
+      document.getElementById('agent-pending-count').textContent = `${pendingCount} ጥያቄዎች`;
+
+      if (orders.length === 0) {
+        list.innerHTML = `
+          <div class="glass-card rounded-3xl p-6 text-center text-xs text-birr-ink/70">
+            ምንም የቀረበ የግብይት ጥያቄ የለም።
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = orders.map(ord => {
+        const isVerified = ord.status === 'verified';
+        return `
+          <div class="glass-card rounded-3xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-bold text-birr-ink/60">ትዕዛዝ #${ord.orderId}</span>
+                <h4 class="text-base font-extrabold text-birr-ink">${ord.itemTitle}</h4>
+                <p class="text-xs font-extrabold text-birr-forest">${formatBirr(ord.price)}</p>
+              </div>
+              <div class="text-left bg-birr-gold/20 border border-birr-gold/45 px-2.5 py-1.5 rounded-2xl">
+                <p class="text-[10px] font-bold text-birr-ink/80">የኤጀንት ኮሚሽን (2%)</p>
+                <p class="text-xs font-extrabold text-birr-ink">${formatBirr(ord.commission)}</p>
+              </div>
+            </div>
+
+            <!-- Confidential Buyer Details visible ONLY to Agent -->
+            <div class="bg-white/65 backdrop-blur-xs rounded-2xl p-3 border border-white/80 text-xs space-y-1">
+              <p class="text-[11px] font-extrabold text-birr-ink flex items-center gap-1.5">
+                <i class="fa-solid fa-eye-slash text-birr-gold"></i>
+                <span>ሚስጥራዊ የገዢ መረጃ (ለሻጭ የተሰወረ)፦</span>
+              </p>
+              <p class="text-birr-ink/85"><span class="font-bold">ገዢ፦</span> ${ord.buyerName} (${ord.buyerPhone})</p>
+              <p class="text-birr-ink/75"><span class="font-bold">ፍላጎት፦</span> ${ord.note}</p>
+            </div>
+
+            ${isVerified 
+              ? `<div class="w-full py-2.5 px-3 rounded-xl bg-birr-forest/15 border border-birr-forest/25 text-birr-forest text-xs font-extrabold text-center flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-circle-check"></i>
+                  <span>ግብይቱ ተረጋግጧል • ኮሚሽን ተመዝግቧል</span>
+                 </div>`
+              : `<button onclick="approveDealByAgent('${ord.orderId}')"
+                  class="w-full bg-gradient-to-r from-birr-gold to-birr-goldBright hover:brightness-105 active:scale-[0.99] text-birr-ink font-extrabold py-3 px-4 rounded-xl text-xs shadow-sm transition-all flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-shield-check"></i>
+                  <span>ማንነትን አረጋግጥና ገዢና ሻጭን አገናኝ</span>
+                 </button>`
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    function approveDealByAgent(orderId) {
+      const order = orders.find(o => o.orderId === orderId);
+      if (!order) return;
+
+      order.status = 'verified';
+      renderAgentPortal();
+      showToast(`ትዕዛዝ #${orderId} ተረጋግጧል! ኮሚሽንዎ ተመዝግቧል።`, true);
+    }
+
+    // Initialize Application on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderMarketplace();
+      updateOrdersBadge();
+    });
+  </script>
+</body>
+</html>
