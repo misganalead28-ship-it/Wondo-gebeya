@@ -27,12 +27,12 @@ const SLIDES: PromoSlide[] = [
   },
   {
     id: 'vehicles',
-    title: 'ንጹህ የቤት መኪና እና ባጃጅ',
+    title: 'ንጹህ ተሽከርካሪ እና ባጃጅ',
     subtitle: 'ከታማኝ ሻጮች ጋር በስውር ይገበያዩ',
-    cta: 'መኪናዎችን ይመልከቱ',
+    cta: 'ተሽከርካሪዎችን ይመልከቱ',
     image: '/src/assets/images/car_blue_emerald_1798621109027.jpg',
-    imageAlt: 'ቶዮታ ቪትዝ መኪና',
-    action: { type: 'category', category: 'መኪና' },
+    imageAlt: 'ቶዮታ ቪትዝ ተሽከርካሪ',
+    action: { type: 'category', category: 'ተሽከርካሪ' },
   },
   {
     id: 'sell-anonymous',
@@ -50,7 +50,7 @@ const SLIDES: PromoSlide[] = [
     cta: 'ዕቃዎችን ይመልከቱ',
     image: '/src/assets/images/phone_blue_emerald_1798621110180.jpg',
     imageAlt: 'ሳምሰንግ ስማርት ስልክ',
-    action: { type: 'category', category: 'ያገለገለ ዕቃ' },
+    action: { type: 'category', category: 'ያገለገሉ ዕቃዎች' },
   },
 ];
 

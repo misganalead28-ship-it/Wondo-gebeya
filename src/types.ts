@@ -1,6 +1,6 @@
 export type Role = 'buyer' | 'seller' | 'agent';
 
-export type Category = 'ሁሉም' | 'ቤት' | 'መኪና' | 'ያገለገለ ዕቃ' | 'ሌሎች';
+export type Category = 'ሁሉም' | 'ቤት' | 'ተሽከርካሪ' | 'ያገለገሉ ዕቃዎች' | 'ሌሎች';
 
 export type ItemCategory = Exclude<Category, 'ሁሉም'>;
 

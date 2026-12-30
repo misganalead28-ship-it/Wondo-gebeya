@@ -19,7 +19,7 @@ export function ListingArtwork({ item, className = '' }: ListingArtworkProps) {
   const isLaptop = title.includes('ላፕቶፕ') || title.includes('ኮምፒውተር');
   const isSofa = title.includes('ሶፋ') || title.includes('ወንበር');
   const isShop = title.includes('ሱቅ') || item.category === 'ሌሎች';
-  const isCar = !isBajaj && (title.includes('ቶዮታ') || title.includes('መኪና') || item.category === 'መኪና');
+  const isCar = !isBajaj && (title.includes('ቶዮታ') || title.includes('መኪና') || title.includes('ተሽከርካሪ') || item.category === 'ተሽከርካሪ');
   const isHouse = !isLand && item.category === 'ቤት';
 
   return (

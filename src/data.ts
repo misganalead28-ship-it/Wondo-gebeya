@@ -1,20 +1,20 @@
 import type { BuyerWish, Category, ItemCategory, Listing, Order } from './types';
 
-export const CATEGORIES: Category[] = ['ሁሉም', 'ቤት', 'መኪና', 'ያገለገለ ዕቃ', 'ሌሎች'];
+export const CATEGORIES: Category[] = ['ሁሉም', 'ቤት', 'ተሽከርካሪ', 'ያገለገሉ ዕቃዎች', 'ሌሎች'];
 
-export const ITEM_CATEGORIES: ItemCategory[] = ['ቤት', 'መኪና', 'ያገለገለ ዕቃ', 'ሌሎች'];
+export const ITEM_CATEGORIES: ItemCategory[] = ['ቤት', 'ተሽከርካሪ', 'ያገለገሉ ዕቃዎች', 'ሌሎች'];
 
 export const CATEGORY_EMOJIS: Record<ItemCategory, string> = {
   ቤት: '🏠',
-  መኪና: '🚗',
-  'ያገለገለ ዕቃ': '🛋️',
+  ተሽከርካሪ: '🚗',
+  'ያገለገሉ ዕቃዎች': '🛋️',
   ሌሎች: '🏪',
 };
 
 export const CATEGORY_GRADIENTS: Record<ItemCategory, string> = {
   ቤት: 'from-[#0D8A5E] via-[#1FB57F] to-[#D4A434]',
-  መኪና: 'from-[#D97706] via-[#F0B429] to-[#157347]',
-  'ያገለገለ ዕቃ': 'from-[#0891B2] via-[#14B8A6] to-[#1E7F5C]',
+  ተሽከርካሪ: 'from-[#D97706] via-[#F0B429] to-[#157347]',
+  'ያገለገሉ ዕቃዎች': 'from-[#0891B2] via-[#14B8A6] to-[#1E7F5C]',
   ሌሎች: 'from-[#B91C1C] via-[#D98A2B] to-[#176B45]',
 };
 
@@ -37,7 +37,7 @@ export const INITIAL_LISTINGS: Listing[] = [
     id: 102,
     title: 'ቶዮታ ቪትዝ 2008',
     price: 1400000,
-    category: 'መኪና',
+    category: 'ተሽከርካሪ',
     location: 'ቀበሌ 01',
     emoji: '🚗',
     condition: 'ያገለገለ • ፍጹም ንጹህ',
@@ -65,7 +65,7 @@ export const INITIAL_LISTINGS: Listing[] = [
     id: 104,
     title: 'ባጃጅ ቲቪኤስ 2015',
     price: 420000,
-    category: 'መኪና',
+    category: 'ተሽከርካሪ',
     location: 'ቀበሌ 02',
     emoji: '🛺',
     condition: 'በጥሩ ይዞታ ላይ ያለ',
@@ -79,7 +79,7 @@ export const INITIAL_LISTINGS: Listing[] = [
     id: 105,
     title: 'ሳምሰንግ S23 ስልክ',
     price: 48000,
-    category: 'ያገለገለ ዕቃ',
+    category: 'ያገለገሉ ዕቃዎች',
     location: 'አዲስ ሰፈር',
     emoji: '📱',
     condition: 'እንደ አዲስ • ከነ ካርቶኑ',
@@ -93,7 +93,7 @@ export const INITIAL_LISTINGS: Listing[] = [
     id: 106,
     title: 'ዘመናዊ ሶፋ ሙሉ ሰርቪስ',
     price: 65000,
-    category: 'ያገለገለ ዕቃ',
+    category: 'ያገለገሉ ዕቃዎች',
     location: 'ሾንኮላ ሰፈር',
     emoji: '🛋️',
     condition: 'ንጹህ • ከነ ጠረጴዛው',
@@ -121,7 +121,7 @@ export const INITIAL_LISTINGS: Listing[] = [
     id: 108,
     title: 'ላፕቶፕ HP Core i7',
     price: 52000,
-    category: 'ያገለገለ ዕቃ',
+    category: 'ያገለገሉ ዕቃዎች',
     location: 'መሀል ከተማ',
     emoji: '💻',
     condition: 'በጣም ንጹህ • ፈጣን',
