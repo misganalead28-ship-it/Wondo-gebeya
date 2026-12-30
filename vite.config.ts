@@ -24,6 +24,9 @@ export default defineConfig(() => {
           'pwa-maskable-512x512.png',
         ],
         workbox: {
+          cleanupOutdatedCaches: true,
+          skipWaiting: true,
+          clientsClaim: true,
           globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,svg,webp,woff,woff2,json}'],
           navigateFallbackDenylist: [/^\/api\//, /^\/manifest\.(json|webmanifest)$/, /^\/sw\.js$/],
           runtimeCaching: [
@@ -31,7 +34,7 @@ export default defineConfig(() => {
               urlPattern: /\/api\/listings(\?.*)?$/i,
               handler: 'NetworkFirst',
               options: {
-                cacheName: 'public-listings-cache',
+                cacheName: 'public-listings-cache-v2',
                 networkTimeoutSeconds: 4,
                 expiration: {
                   maxEntries: 5,

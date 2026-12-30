@@ -1,5 +1,5 @@
 /* Aleta Wondo Online Market — Service Worker (dev & fallback) */
-const CACHE_NAME = 'aleta-market-shell-v1';
+const CACHE_NAME = 'aleta-market-shell-v2';
 const APP_SHELL = [
   '/',
   '/manifest.json',
