@@ -109,7 +109,7 @@ async function startServer() {
       const sellerPhone = sanitizeText(req.body?.sellerPhone, 30);
       const price = Math.round(Number(req.body?.price));
 
-      if (!title || !ALLOWED_CATEGORIES.has(category) || !location || !Number.isFinite(price) || price < 1) {
+      if (!title || !ALLOWED_CATEGORIES.has(category) || !Number.isFinite(price) || price < 1) {
         res.status(400).json({ error: 'Invalid listing details.' });
         return;
       }
@@ -123,7 +123,7 @@ async function startServer() {
         location,
         emoji: CATEGORY_EMOJIS[category] || '📦',
         condition: 'በሻጭ የቀረበ • በኤጀንት የሚረጋገጥ',
-        specs: `${category} • ${location}`,
+        specs: location ? `${category} • ${location}` : category,
         description: description || 'በጥሩ ሁኔታ ላይ የሚገኝ፣ በኤጀንት በኩል ለሽያጭ የቀረበ።',
         sellerCode: `ሻጭ #AW-${shortTag} (ማንነቱ ስውር)`,
         sellerPhone,

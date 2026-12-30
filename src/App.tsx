@@ -2,11 +2,11 @@ import { onAuthStateChanged, type User } from 'firebase/auth';
 import { FormEvent, KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ListingCard } from './components/ListingCard';
 import { ListingMedia } from './components/ListingMedia';
+import { PromoCarousel } from './components/PromoCarousel';
 import {
   CATEGORIES,
   CATEGORY_EMOJIS,
   ITEM_CATEGORIES,
-  LOCATIONS,
   formatBirr,
 } from './data';
 import { auth, authFetch, logOut, optionalAuthFetch, signInWithGoogle } from './lib/firebase';
@@ -68,7 +68,7 @@ export default function App() {
   const [itemCategory, setItemCategory] = useState<ItemCategory>('ቤት');
   const [itemPrice, setItemPrice] = useState('');
   const [itemTitle, setItemTitle] = useState('');
-  const [itemLocation, setItemLocation] = useState<string>(LOCATIONS[0]);
+  const [itemLocation, setItemLocation] = useState<string>('');
   const [sellerPhone, setSellerPhone] = useState('');
   const [itemDesc, setItemDesc] = useState('');
 
@@ -441,7 +441,7 @@ export default function App() {
           category: itemCategory,
           price: parsedPrice,
           title: itemTitle.trim(),
-          location: itemLocation,
+          location: itemLocation.trim(),
           sellerPhone: sellerPhone.trim(),
           description: itemDesc.trim(),
         }),
@@ -452,7 +452,7 @@ export default function App() {
       setItemCategory('ቤት');
       setItemPrice('');
       setItemTitle('');
-      setItemLocation(LOCATIONS[0]);
+      setItemLocation('');
       setSellerPhone('');
       setItemDesc('');
       showToast('ዕቃዎ በተሳካ ሁኔታ ገበያ ላይ ወጥቷል!');
@@ -636,11 +636,11 @@ export default function App() {
                 />
               </div>
               <div className="min-w-0">
-                <h1 className="text-[15px] sm:text-[18px] font-extrabold text-[#FAF6EC] tracking-tight leading-tight truncate">
+                <h1 className="text-[14.5px] sm:text-[18px] font-extrabold text-[#FAF6EC] tracking-tight leading-tight truncate">
                   አለታ ወንዶ ኦንላይን ማርኬት
                 </h1>
-                <p className="hidden sm:block text-[11px] text-[#E5CF92]/80 font-medium tracking-wide truncate mt-0.5">
-                  ታማኝ የአካባቢ ገበያ · ማንነቱ ስውር ግብይት
+                <p className="text-[10px] sm:text-[11.5px] text-[#F3D680]/92 font-semibold tracking-[0.03em] truncate mt-0.5 leading-none">
+                  Aleta Wondo Online Market
                 </p>
               </div>
             </div>
@@ -655,7 +655,7 @@ export default function App() {
                 title={roleStatus.text}
                 className={`h-8 px-2.5 rounded-full flex items-center gap-1.5 border text-[11px] font-bold transition-all cursor-pointer ${
                   privacyInfoOpen
-                    ? 'bg-[#E5B94C] text-[#102419] border-[#F3D680]'
+                    ? 'bg-[#E5B94C] text-[#072930] border-[#F3D680]'
                     : 'bg-white/10 border-[#E5B94C]/35 text-[#F3DFA2] hover:bg-white/18'
                 }`}
               >
@@ -690,7 +690,7 @@ export default function App() {
                 title={isAgentUnlocked ? 'የኤጀንት ክፍል ዝጋ' : 'የኤጀንት መግቢያ'}
                 className={`w-8 h-8 rounded-full flex items-center justify-center border transition-all cursor-pointer ${
                   isAgentUnlocked
-                    ? 'bg-[#E5B94C] border-[#F3D680] text-[#102419] hover:brightness-105'
+                    ? 'bg-[#E5B94C] border-[#F3D680] text-[#072930] hover:brightness-105'
                     : 'bg-white/8 border-white/18 text-[#FAF6EC]/65 hover:text-[#F3DFA2] hover:bg-white/16 hover:border-[#E5B94C]/40'
                 }`}
               >
@@ -817,12 +817,17 @@ export default function App() {
               {/* Sub-view A: Marketplace Feed (ገበያ) */}
               {currentBottomTab === 'market' && (
                 <div id="buyer-tab-market">
+                  <PromoCarousel
+                    onSelectCategory={(cat) => setCurrentCategory(cat)}
+                    onOpenWishlist={() => openWishlistModal('')}
+                    onSwitchToSeller={() => setCurrentRole('seller')}
+                  />
                   <div className="flex items-center justify-between gap-2 mb-2.5">
                     <div className="flex items-baseline gap-2 min-w-0">
-                      <h2 className="text-lg font-extrabold text-[#12261B] tracking-tight">ገበያ</h2>
+                      <h2 className="text-lg font-extrabold text-[#072930] tracking-tight">ገበያ</h2>
                       <span
                         id="listing-count"
-                        className="text-xs font-medium text-[#162E21]/55 tabular-nums whitespace-nowrap"
+                        className="text-xs font-medium text-[#072930]/60 tabular-nums whitespace-nowrap"
                       >
                         · {filteredListings.length} ዕቃዎች
                       </span>
@@ -841,10 +846,10 @@ export default function App() {
                         aria-label={searchOpen || searchQuery ? 'ፍለጋ ዝጋ' : 'ፈልግ'}
                         aria-expanded={searchOpen || Boolean(searchQuery)}
                         title={searchOpen || searchQuery ? 'ፍለጋ ዝጋ' : 'ፈልግ'}
-                        className={`w-8 h-8 rounded-full flex items-center justify-center border transition-all cursor-pointer ${
+                        className={`w-8 h-8 rounded-full flex items-center justify-center border backdrop-blur-md transition-all cursor-pointer ${
                           searchOpen || searchQuery
-                            ? 'bg-[#12261B] text-[#F3D680] border-[#12261B] shadow-xs'
-                            : 'bg-[#FFFDF8]/85 text-[#1C3E2B] border-[#C89D3C]/35 hover:bg-white hover:border-[#C89D3C]/65'
+                            ? 'bg-[#093A44]/90 text-[#F3D680] border-[#0D5560] shadow-xs'
+                            : 'bg-[#E6F6FA]/75 text-[#0D5560] border-white/80 hover:bg-[#EFFAFF]/90 hover:border-[#7DD3E0]'
                         }`}
                       >
                         <i
@@ -894,10 +899,10 @@ export default function App() {
                           key={category}
                           type="button"
                           onClick={() => setCurrentCategory(category)}
-                          className={`cat-pill shrink-0 px-3.5 py-1.5 rounded-xl text-xs transition-all whitespace-nowrap cursor-pointer ${
+                          className={`cat-pill shrink-0 px-3.5 py-1.5 rounded-xl text-xs backdrop-blur-md transition-all whitespace-nowrap cursor-pointer ${
                             isActive
-                              ? 'active font-extrabold bg-[#12261B] text-[#F3D680] shadow-xs border border-[#12261B]'
-                              : 'font-semibold text-[#162E21]/80 bg-[#FFFDF8]/75 border border-[#C89D3C]/22 hover:border-[#C89D3C]/55 hover:text-[#12261B]'
+                              ? 'active font-extrabold bg-[#093A44]/90 text-[#F3D680] shadow-xs border border-[#7DD3E0]/45'
+                              : 'font-semibold text-[#072930]/82 bg-[#E8F7FB]/65 border border-white/75 hover:border-[#7DD3E0]/75 hover:text-[#072930] hover:bg-[#F0FAFD]/80'
                           }`}
                         >
                           {category}
@@ -917,11 +922,11 @@ export default function App() {
                           key={idx}
                           className="luxury-card rounded-2xl overflow-hidden animate-pulse"
                         >
-                          <div className="aspect-[4/3] bg-[#1C3E2B]/10" />
+                          <div className="aspect-[4/3] bg-[#0D5560]/12" />
                           <div className="p-3 space-y-2">
-                            <div className="h-2.5 rounded bg-[#162E21]/10 w-1/2" />
-                            <div className="h-3.5 rounded bg-[#162E21]/12 w-4/5" />
-                            <div className="h-3.5 rounded bg-[#1C3E2B]/15 w-2/3 mt-2" />
+                            <div className="h-2.5 rounded bg-[#072930]/10 w-1/2" />
+                            <div className="h-3.5 rounded bg-[#072930]/12 w-4/5" />
+                            <div className="h-3.5 rounded bg-[#0D5560]/15 w-2/3 mt-2" />
                           </div>
                         </div>
                       ))
@@ -978,7 +983,7 @@ export default function App() {
                               <button
                                 type="button"
                                 onClick={() => openWishlistModal(searchQuery.trim())}
-                                className="flex-1 bg-gradient-to-r from-[#12261B] to-[#1C3E2B] hover:brightness-110 text-[#F3D680] font-extrabold py-2.5 px-4 rounded-xl text-xs shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                                className="flex-1 bg-gradient-to-r from-[#083B44] to-[#0E5E6C] hover:brightness-110 text-[#F3D680] font-extrabold py-2.5 px-4 rounded-xl text-xs shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                               >
                                 <i className="fa-solid fa-plus"></i>
                                 <span>ፍላጎቴን አስቀምጥ</span>
@@ -990,7 +995,7 @@ export default function App() {
                         {listings.length > 0 && (
                           <>
                             <div className="col-span-full flex items-center justify-between pt-2">
-                              <h3 className="text-xs font-extrabold text-[#12261B]/80">
+                              <h3 className="text-xs font-extrabold text-[#072930]/82">
                                 ሌሎች በገበያ ላይ ያሉ ዕቃዎች
                               </h3>
                               <button
@@ -999,7 +1004,7 @@ export default function App() {
                                   setCurrentCategory('ሁሉም');
                                   setSearchQuery('');
                                 }}
-                                className="text-[11px] font-bold text-[#1C3E2B] hover:underline cursor-pointer"
+                                className="text-[11px] font-bold text-[#0D5560] hover:underline cursor-pointer"
                               >
                                 ሁሉንም ይመልከቱ
                               </button>
@@ -1034,12 +1039,12 @@ export default function App() {
                       className="mt-5 luxury-card rounded-2xl p-4 flex items-center justify-between gap-3"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-[#12261B] text-[#F3D680] flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-[#093A44] text-[#F3D680] border border-[#7DD3E0]/35 flex items-center justify-center shrink-0">
                           <i className="fa-solid fa-wand-magic-sparkles text-sm"></i>
                         </div>
                         <div className="min-w-0">
-                          <p className="text-[13px] font-extrabold text-[#12261B]">የሚፈልጉትን ዕቃ አጡ?</p>
-                          <p className="text-[11px] text-[#162E21]/68 font-medium truncate">
+                          <p className="text-[13px] font-extrabold text-[#072930]">የሚፈልጉትን ዕቃ አጡ?</p>
+                          <p className="text-[11px] text-[#072930]/68 font-medium truncate">
                             ፍላጎትዎን ያስቀምጡ — ኤጀንቶች አፈላልገው ያገናኙዎታል
                           </p>
                         </div>
@@ -1174,10 +1179,12 @@ export default function App() {
                               </p>
 
                               <div className="mt-2.5 bg-white/65 rounded-2xl p-3 border border-white/80 text-xs text-birr-ink/80 space-y-1">
-                                <p>
-                                  <span className="font-extrabold text-birr-ink">ቦታ፦</span>{' '}
-                                  {ord.location}
-                                </p>
+                                {ord.location ? (
+                                  <p>
+                                    <span className="font-extrabold text-birr-ink">ቦታ፦</span>{' '}
+                                    {ord.location}
+                                  </p>
+                                ) : null}
                                 <p>
                                   <span className="font-extrabold text-birr-ink">መልዕክት፦</span>{' '}
                                   {ord.note}
@@ -1289,20 +1296,17 @@ export default function App() {
                           htmlFor="item-location"
                           className="block text-xs font-bold text-birr-ink mb-1"
                         >
-                          ሰፈር / አካባቢ *
+                          ሰፈር / አካባቢ <span className="text-birr-ink/50 font-medium">(አማራጭ)</span>
                         </label>
-                        <select
+                        <input
+                          type="text"
                           id="item-location"
+                          maxLength={60}
                           value={itemLocation}
                           onChange={(e) => setItemLocation(e.target.value)}
-                          className="w-full glass-input rounded-xl px-3 py-2.5 text-sm text-birr-ink focus:outline-none focus:border-birr-forest"
-                        >
-                          {LOCATIONS.map((loc) => (
-                            <option key={loc} value={loc}>
-                              {loc}
-                            </option>
-                          ))}
-                        </select>
+                          placeholder="ለምሳሌ፡ መሀል ከተማ"
+                          className="w-full glass-input rounded-xl px-3.5 py-2.5 text-sm text-birr-ink focus:outline-none focus:border-birr-forest"
+                        />
                       </div>
                       <div>
                         <label
@@ -1378,7 +1382,8 @@ export default function App() {
                             <h4 className="text-sm font-extrabold text-birr-ink">{item.title}</h4>
                           </div>
                           <p className="text-xs font-extrabold text-birr-forest mt-0.5">
-                            {formatBirr(item.price)} • {item.location}
+                            {formatBirr(item.price)}
+                            {item.location ? ` • ${item.location}` : ''}
                           </p>
                         </div>
                         <span className="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-birr-forest/15 text-birr-forest border border-birr-forest/25 shrink-0">
@@ -1636,8 +1641,8 @@ export default function App() {
                 id="nav-btn-market"
                 className={`py-2.5 px-4 rounded-xl text-sm transition-all flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap ${
                   currentBottomTab === 'market'
-                    ? 'font-extrabold bg-[#12261B] text-[#F3D680] shadow-xs'
-                    : 'font-bold text-[#12261B]/75 hover:bg-[#12261B]/5'
+                    ? 'font-extrabold bg-[#093A44]/92 text-[#F3D680] shadow-xs border border-[#7DD3E0]/35'
+                    : 'font-bold text-[#072930]/75 hover:bg-[#0D5560]/8'
                 }`}
               >
                 <i className="fa-solid fa-shop text-xs"></i>
@@ -1649,15 +1654,15 @@ export default function App() {
                 id="nav-btn-orders"
                 className={`py-2.5 px-4 rounded-xl text-sm transition-all flex items-center justify-center gap-2 relative cursor-pointer whitespace-nowrap ${
                   currentBottomTab === 'orders'
-                    ? 'font-extrabold bg-[#12261B] text-[#F3D680] shadow-xs'
-                    : 'font-bold text-[#12261B]/75 hover:bg-[#12261B]/5'
+                    ? 'font-extrabold bg-[#093A44]/92 text-[#F3D680] shadow-xs border border-[#7DD3E0]/35'
+                    : 'font-bold text-[#072930]/75 hover:bg-[#0D5560]/8'
                 }`}
               >
                 <i className="fa-solid fa-receipt text-xs"></i>
                 <span>ትዕዛዞቼ</span>
                 <span
                   id="orders-badge"
-                  className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#E5B94C] text-[#102419] tabular-nums"
+                  className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#E5B94C] text-[#072930] tabular-nums"
                 >
                   {totalBadgeCount}
                 </span>
@@ -1679,7 +1684,7 @@ export default function App() {
           }}
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-birr-ink/55 backdrop-blur-sm p-0 sm:p-4"
         >
-          <div className="bg-[#F8F5EA]/95 backdrop-blur-xl w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-birr-gold/50 fade-in max-h-[90vh] flex flex-col">
+          <div className="bg-[#E7F5F9]/92 backdrop-blur-2xl w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-birr-gold/50 fade-in max-h-[90vh] flex flex-col">
             <div className="birr-security-ribbon shrink-0"></div>
 
             {/* Modal Top Header */}
@@ -1713,11 +1718,11 @@ export default function App() {
                 className="w-full rounded-2xl overflow-hidden border border-[#C89D3C]/35 relative shadow-sm"
               >
                 <ListingMedia item={activeDetailItem} aspectClass="aspect-[16/10]" />
-                <div className="bg-[#FFFDF8] px-3 py-1.5 border-t border-[#C89D3C]/20 flex items-center justify-between text-[11px]">
-                  <span id="detail-condition-pill" className="font-bold text-[#162E21]/80 truncate">
+                <div className="bg-[#E6F5F9]/85 backdrop-blur-md px-3 py-1.5 border-t border-white/60 flex items-center justify-between text-[11px]">
+                  <span id="detail-condition-pill" className="font-bold text-[#072930]/80 truncate">
                     ሁኔታ፦ {activeDetailItem.condition || 'ንጹህ / ዝግጁ'}
                   </span>
-                  <span className="text-[#1C3E2B] font-extrabold shrink-0">በኤጀንት የተረጋገጠ</span>
+                  <span className="text-[#0D5560] font-extrabold shrink-0">በኤጀንት የተረጋገጠ</span>
                 </div>
               </div>
 
@@ -1749,7 +1754,7 @@ export default function App() {
                     className="text-xs font-extrabold text-birr-ink mt-0.5 flex items-center gap-1"
                   >
                     <i className="fa-solid fa-location-dot text-birr-forest"></i>{' '}
-                    {activeDetailItem.location}
+                    {activeDetailItem.location || 'አልተገለጸም'}
                   </p>
                 </div>
                 <div className="bg-white/75 backdrop-blur-md rounded-2xl p-3 border border-white/90">
@@ -1775,7 +1780,9 @@ export default function App() {
                   className="text-[11px] font-bold text-birr-forest bg-birr-forest/8 px-2.5 py-1.5 rounded-xl"
                 >
                   {activeDetailItem.specs ||
-                    `${activeDetailItem.category} • በአለታ ወንዶ ${activeDetailItem.location}`}
+                    (activeDetailItem.location
+                      ? `${activeDetailItem.category} • በአለታ ወንዶ ${activeDetailItem.location}`
+                      : activeDetailItem.category)}
                 </p>
                 <p id="detail-desc" className="text-xs text-birr-ink/85 leading-relaxed pt-0.5">
                   {activeDetailItem.description}
@@ -1862,7 +1869,7 @@ export default function App() {
           }}
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-birr-ink/50 backdrop-blur-sm p-0 sm:p-4"
         >
-          <div className="bg-[#F8F5EA]/95 backdrop-blur-xl w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-birr-gold/45 fade-in">
+          <div className="bg-[#E7F5F9]/92 backdrop-blur-2xl w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-birr-gold/45 fade-in">
             <div className="birr-security-ribbon"></div>
 
             <div className="p-5">
@@ -1989,7 +1996,7 @@ export default function App() {
           }}
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-birr-ink/50 backdrop-blur-sm p-0 sm:p-4"
         >
-          <div className="bg-[#F8F5EA]/95 backdrop-blur-xl w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-birr-gold/50 fade-in">
+          <div className="bg-[#E7F5F9]/92 backdrop-blur-2xl w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-birr-gold/50 fade-in">
             <div className="birr-security-ribbon"></div>
 
             <div className="p-5">
@@ -2125,7 +2132,7 @@ export default function App() {
           }}
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-birr-ink/55 backdrop-blur-sm p-0 sm:p-4"
         >
-          <div className="bg-[#F8F5EA]/95 backdrop-blur-xl w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-birr-gold/50 fade-in">
+          <div className="bg-[#E7F5F9]/92 backdrop-blur-2xl w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-birr-gold/50 fade-in">
             <div className="birr-security-ribbon"></div>
 
             <div className="p-5">

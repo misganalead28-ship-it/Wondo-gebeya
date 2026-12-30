@@ -4,15 +4,6 @@ export const CATEGORIES: Category[] = ['ሁሉም', 'ቤት', 'መኪና', 'ያ�
 
 export const ITEM_CATEGORIES: ItemCategory[] = ['ቤት', 'መኪና', 'ያገለገለ ዕቃ', 'ሌሎች'];
 
-export const LOCATIONS: string[] = [
-  'መሀል ከተማ',
-  'ቀበሌ 01',
-  'ቀበሌ 02',
-  'አዲስ ሰፈር',
-  'ሾንኮላ ሰፈር',
-  'ዳላ ሰፈር',
-];
-
 export const CATEGORY_EMOJIS: Record<ItemCategory, string> = {
   ቤት: '🏠',
   መኪና: '🚗',
