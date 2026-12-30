@@ -35,15 +35,50 @@ export function verifyAgentPasscode(passcode: string, storedHash: string): boole
 
 export async function getOrCreateUser(uid: string, email: string, displayName = '') {
   try {
-    const result = await db
+    const [existing] = await db
+      .select()
+      .from(users)
+      .where(eq(users.uid, uid))
+      .limit(1);
+
+    if (existing) {
+      if (
+        (email && existing.email !== email) ||
+        (displayName && existing.displayName !== displayName)
+      ) {
+        const [updated] = await db
+          .update(users)
+          .set({
+            email: email || existing.email,
+            displayName: displayName || existing.displayName,
+          })
+          .where(eq(users.id, existing.id))
+          .returning();
+        return updated ?? existing;
+      }
+      return existing;
+    }
+
+    const [inserted] = await db
       .insert(users)
       .values({ uid, email, displayName })
-      .onConflictDoUpdate({
-        target: users.uid,
-        set: { email, displayName },
-      })
+      .onConflictDoNothing({ target: users.uid })
       .returning();
-    return result[0];
+
+    if (inserted) {
+      return inserted;
+    }
+
+    const [concurrent] = await db
+      .select()
+      .from(users)
+      .where(eq(users.uid, uid))
+      .limit(1);
+
+    if (!concurrent) {
+      throw new Error(DB_ERROR_MSG);
+    }
+    return concurrent;
   } catch (error) {
     console.error('Database user upsert failed:', error);
     throw new Error(DB_ERROR_MSG, { cause: error });

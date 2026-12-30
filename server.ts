@@ -283,14 +283,21 @@ async function startServer() {
       );
       const existing = await getAgentConfigByUserId(user.id);
       if (existing) {
-        res.status(409).json({ error: 'Agent passcode already configured.' });
+        res.status(409).json({
+          code: 'already_configured',
+          label: existing.label,
+          error: 'Agent passcode already configured.',
+        });
         return;
       }
 
       const label = sanitizeText(req.body?.label, 24).replace(/^#/, '') || 'AW-04';
       const code = sanitizeText(req.body?.code, 64);
       if (code.length < 4) {
-        res.status(400).json({ error: 'Passcode must be at least 4 characters.' });
+        res.status(400).json({
+          code: 'invalid_code',
+          error: 'Passcode must be at least 4 characters.',
+        });
         return;
       }
 
@@ -298,8 +305,18 @@ async function startServer() {
       const created = await createAgentConfig(user.id, label, codeHash);
       res.status(201).json({ label: created.label });
     } catch (error: unknown) {
+      const pgCode =
+        (error as { code?: string; cause?: { code?: string } } | null)?.code ??
+        (error as { cause?: { code?: string } } | null)?.cause?.code;
+      if (pgCode === '23505') {
+        res.status(409).json({
+          code: 'already_configured',
+          error: 'Agent passcode already configured.',
+        });
+        return;
+      }
       console.error('POST /api/agent/setup failed:', error);
-      res.status(500).json({ error: 'Failed to configure agent access.' });
+      res.status(500).json({ code: 'server_error', error: 'Failed to configure agent access.' });
     }
   });
 

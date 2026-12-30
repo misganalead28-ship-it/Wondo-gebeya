@@ -88,6 +88,7 @@ export default function App() {
   const [agentInputConfirmCode, setAgentInputConfirmCode] = useState('');
   const [agentAuthError, setAgentAuthError] = useState('');
   const [isAgentSubmitting, setIsAgentSubmitting] = useState(false);
+  const [showAgentCode, setShowAgentCode] = useState(false);
 
   const loadListings = useCallback(async () => {
     setListingsLoading(true);
@@ -435,10 +436,24 @@ export default function App() {
     setAgentAuthError('');
     setAgentInputCode('');
     setAgentInputConfirmCode('');
+    setShowAgentCode(false);
     if (agentLabel) {
       setAgentInputLabel(agentLabel);
     }
     setAgentModalOpen(true);
+    void authFetch('/api/agent/status')
+      .then(async (res) => {
+        if (!res.ok) return;
+        const data = (await res.json()) as { configured: boolean; label: string | null };
+        setAgentConfigured(Boolean(data.configured));
+        setAgentLabel(data.label ?? null);
+        if (data.label) {
+          setAgentInputLabel(data.label);
+        }
+      })
+      .catch(() => {
+        // Keep current modal state if status refresh fails offline
+      });
   }
 
   function closeAgentAccessModal() {
@@ -446,6 +461,7 @@ export default function App() {
     setAgentAuthError('');
     setAgentInputCode('');
     setAgentInputConfirmCode('');
+    setShowAgentCode(false);
   }
 
   function lockAgentPortal() {
@@ -479,8 +495,26 @@ export default function App() {
           method: 'POST',
           body: JSON.stringify({ label: cleanLabel, code: trimmedCode }),
         });
+        if (res.status === 409) {
+          const errData = (await res.json().catch(() => ({}))) as { label?: string };
+          setAgentConfigured(true);
+          if (errData.label) {
+            setAgentLabel(errData.label);
+          }
+          setAgentInputConfirmCode('');
+          setAgentAuthError('የኤጀንት መለያ ከዚህ በፊት ተፈጥሯል። እባክዎ የሚስጥር ኮድዎን ያስገቡና ይግቡ።');
+          return;
+        }
+        if (res.status === 400) {
+          setAgentAuthError('የሚስጥር ኮዱ ቢያንስ 4 ቁጥር ወይም ፊደል መሆን አለበት።');
+          return;
+        }
+        if (res.status === 401) {
+          setAgentAuthError('የመሳሪያዎ መለያ አልተላከም። እባክዎ ገጹን አድሰው (Refresh) እንደገና ይሞክሩ።');
+          return;
+        }
         if (!res.ok) {
-          setAgentAuthError('የኤጀንት ኮዱን ማስቀመጥ አልተቻለም።');
+          setAgentAuthError('የኤጀንት መለያውን አገልጋዩ ላይ ማስቀመጥ አልተቻለም። እባክዎ ትንሽ ቆይተው እንደገና ይሞክሩ።');
           return;
         }
         const data = (await res.json()) as { label: string };
@@ -497,6 +531,11 @@ export default function App() {
           method: 'POST',
           body: JSON.stringify({ code: trimmedCode }),
         });
+        if (res.status === 404) {
+          setAgentConfigured(false);
+          setAgentAuthError('በዚህ መሳሪያ ላይ የኤጀንት መለያ አልተገኘም። እባክዎ አዲስ ይፍጠሩ።');
+          return;
+        }
         if (res.status === 403) {
           setAgentAuthError('ያስገቡት የሚስጥር ኮድ ትክክል አይደለም።');
           return;
@@ -515,7 +554,7 @@ export default function App() {
         showToast('ወደ ኤጀንት ክፍል በተሳካ ሁኔታ ገብተዋል!', true);
       }
     } catch {
-      setAgentAuthError('መግባት አልተቻለም። እባክዎ እንደገና ይሞክሩ።');
+      setAgentAuthError('የኢንተርኔት ወይም የአገልጋይ ግንኙነት ተቋርጧል። እባክዎ እንደገና ይሞክሩ።');
     } finally {
       setIsAgentSubmitting(false);
     }
@@ -2028,17 +2067,27 @@ export default function App() {
                     >
                       የሚስጥር ኮድ {agentConfigured ? '*' : '(ቢያንስ 4 ቁጥር/ፊደል) *'}
                     </label>
-                    <input
-                      type="password"
-                      id="agent-code-input"
-                      required
-                      autoFocus
-                      autoComplete={agentConfigured ? 'current-password' : 'new-password'}
-                      value={agentInputCode}
-                      onChange={(e) => setAgentInputCode(e.target.value)}
-                      placeholder="••••"
-                      className="w-full glass-input rounded-xl px-3.5 py-2.5 text-sm text-birr-ink focus:outline-none focus:border-birr-forest"
-                    />
+                    <div className="relative">
+                      <input
+                        type={showAgentCode ? 'text' : 'password'}
+                        id="agent-code-input"
+                        required
+                        autoFocus
+                        autoComplete={agentConfigured ? 'current-password' : 'new-password'}
+                        value={agentInputCode}
+                        onChange={(e) => setAgentInputCode(e.target.value)}
+                        placeholder="••••"
+                        className="w-full glass-input rounded-xl pl-3.5 pr-10 py-2.5 text-sm text-birr-ink focus:outline-none focus:border-birr-forest"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowAgentCode((prev) => !prev)}
+                        aria-label={showAgentCode ? 'ኮዱን ደብቅ' : 'ኮዱን አሳይ'}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-birr-ink/55 hover:text-birr-ink p-1 cursor-pointer"
+                      >
+                        <i className={`fa-solid ${showAgentCode ? 'fa-eye-slash' : 'fa-eye'} text-xs`}></i>
+                      </button>
+                    </div>
                   </div>
 
                   {!agentConfigured && (
@@ -2050,7 +2099,7 @@ export default function App() {
                         የሚስጥር ኮዱን ያረጋግጡ *
                       </label>
                       <input
-                        type="password"
+                        type={showAgentCode ? 'text' : 'password'}
                         id="agent-code-confirm"
                         required
                         autoComplete="new-password"
@@ -2081,8 +2130,16 @@ export default function App() {
                       disabled={isAgentSubmitting}
                       className="w-2/3 py-3 rounded-xl text-sm font-extrabold bg-gradient-to-r from-birr-ink to-birr-forest text-white shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
                     >
-                      <i className="fa-solid fa-key text-birr-goldBright"></i>
-                      <span>{agentConfigured ? 'ግባ' : 'አስቀምጥና ግባ'}</span>
+                      <i
+                        className={`fa-solid ${isAgentSubmitting ? 'fa-spinner fa-spin' : 'fa-key'} text-birr-goldBright`}
+                      ></i>
+                      <span>
+                        {isAgentSubmitting
+                          ? 'በመስራት ላይ...'
+                          : agentConfigured
+                            ? 'ግባ'
+                            : 'አስቀምጥና ግባ'}
+                      </span>
                     </button>
                   </div>
                 </form>
