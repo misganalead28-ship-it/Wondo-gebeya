@@ -19,7 +19,7 @@ const SLIDES: PromoSlide[] = [
   {
     id: 'real-estate',
     title: 'ህጋዊ ካርታ ያላቸው ቤቶችና ቦታዎች',
-    subtitle: 'በአለታ ወንዶ ምርጥ ሰፈሮች — በኤጀንት የተረጋገጠ',
+    subtitle: 'በአለታ ወንዶ ምርጥ ሰፈሮች — በደላላ የተረጋገጠ',
     cta: 'ቤቶችን ይመልከቱ',
     image: '/src/assets/images/house_blue_emerald_1798621109163.jpg',
     imageAlt: 'ዘመናዊ መኖሪያ ቤት',
@@ -37,7 +37,7 @@ const SLIDES: PromoSlide[] = [
   {
     id: 'sell-anonymous',
     title: 'ዕቃዎን በስውር ይለጥፉና ይሽጡ',
-    subtitle: 'ማንነትዎ ሳይታይ በታማኝ ኤጀንት እንገናኛለን',
+    subtitle: 'ማንነትዎ ሳይታይ በታማኝ ደላላ እንገናኛለን',
     cta: 'አሁን ይለጥፉ',
     image: '/src/assets/images/shop_blue_emerald_1798621110033.jpg',
     imageAlt: 'የንግድ ሱቅ ቦታ',

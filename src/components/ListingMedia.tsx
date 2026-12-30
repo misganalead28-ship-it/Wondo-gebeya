@@ -60,7 +60,7 @@ export function ListingMedia({
 
       {showVerifiedSeal && (
         <span
-          title="በኤጀንት የተረጋገጠ"
+          title="በደላላ የተረጋገጠ"
           className="w-6 h-6 rounded-full bg-[#082C30]/80 backdrop-blur-xs border border-[#F3D680]/75 text-[#F3D680] flex items-center justify-center shadow-sm absolute top-2.5 left-2.5 z-10"
         >
           <ShieldCheck className="w-3.5 h-3.5 stroke-[2]" />

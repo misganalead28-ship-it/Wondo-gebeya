@@ -239,14 +239,14 @@ export default function App() {
           kind: 'inquiry',
           buyerName: buyerName.trim() || 'ገዢ',
           buyerPhone: phone,
-          note: `ጥያቄ ለኤጀንት፦ ${question}`,
+          note: `ጥያቄ ለደላላ፦ ${question}`,
         }),
       });
       if (!res.ok) throw new Error('Request failed');
       const data = (await res.json()) as { order: Order };
       setOrders((prev) => [data.order, ...prev]);
       closeDetailModal();
-      showToast('ጥያቄዎ ለተረጋገጠ ኤጀንት ተልኳል!', true);
+      showToast('ጥያቄዎ ለተረጋገጠ ደላላ ተልኳል!', true);
     } catch {
       showToast('ጥያቄዎን መላክ አልተቻለም። እባክዎ እንደገና ይሞክሩ።');
     }
@@ -285,7 +285,7 @@ export default function App() {
       setOrders((prev) => [data.order, ...prev]);
       setSelectedItemForOrder(null);
       setBuyerNote('');
-      showToast('የግዢ ጥያቄዎ ለኤጀንቱ ተልኳል!');
+      showToast('የግዢ ጥያቄዎ ለደላላው ተልኳል!');
       setCurrentBottomTab('orders');
     } catch {
       showToast('የግዢ ጥያቄዎን መላክ አልተቻለም። እባክዎ እንደገና ይሞክሩ።');
@@ -329,7 +329,7 @@ export default function App() {
       setWishDescription('');
       setWishBudget('');
       setWishNote('');
-      showToast('ፍላጎትዎ ተመዝግቧል! ኤጀንቶች አፈላልገው ያሳውቁዎታል።', true);
+      showToast('ፍላጎትዎ ተመዝግቧል! ደላሎች አፈላልገው ያሳውቁዎታል።', true);
       setCurrentBottomTab('orders');
     } catch {
       showToast('ፍላጎትዎን ማስቀመጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።');
@@ -470,7 +470,7 @@ export default function App() {
     setAgentOrders([]);
     setAgentWishes([]);
     setCurrentRole('buyer');
-    showToast('የኤጀንት ክፍል ተዘግቷል');
+    showToast('የደላላ ክፍል ተዘግቷል');
   }
 
   async function handleAgentAuthSubmit(e: FormEvent<HTMLFormElement>) {
@@ -502,7 +502,7 @@ export default function App() {
             setAgentLabel(errData.label);
           }
           setAgentInputConfirmCode('');
-          setAgentAuthError('የኤጀንት መለያ ከዚህ በፊት ተፈጥሯል። እባክዎ የሚስጥር ኮድዎን ያስገቡና ይግቡ።');
+          setAgentAuthError('የደላላ መለያ ከዚህ በፊት ተፈጥሯል። እባክዎ የሚስጥር ኮድዎን ያስገቡና ይግቡ።');
           return;
         }
         if (res.status === 400) {
@@ -514,7 +514,7 @@ export default function App() {
           return;
         }
         if (!res.ok) {
-          setAgentAuthError('የኤጀንት መለያውን አገልጋዩ ላይ ማስቀመጥ አልተቻለም። እባክዎ ትንሽ ቆይተው እንደገና ይሞክሩ።');
+          setAgentAuthError('የደላላ መለያውን አገልጋዩ ላይ ማስቀመጥ አልተቻለም። እባክዎ ትንሽ ቆይተው እንደገና ይሞክሩ።');
           return;
         }
         const data = (await res.json()) as { label: string };
@@ -525,7 +525,7 @@ export default function App() {
         setCurrentRole('agent');
         closeAgentAccessModal();
         await loadAgentQueue(trimmedCode);
-        showToast('የኤጀንት ኮድዎ ተቀምጧል! ወደ ኤጀንት ክፍል ገብተዋል።', true);
+        showToast('የደላላ ኮድዎ ተቀምጧል! ወደ ደላላ ክፍል ገብተዋል።', true);
       } else {
         const res = await authFetch('/api/agent/verify', {
           method: 'POST',
@@ -533,7 +533,7 @@ export default function App() {
         });
         if (res.status === 404) {
           setAgentConfigured(false);
-          setAgentAuthError('በዚህ መሳሪያ ላይ የኤጀንት መለያ አልተገኘም። እባክዎ አዲስ ይፍጠሩ።');
+          setAgentAuthError('በዚህ መሳሪያ ላይ የደላላ መለያ አልተገኘም። እባክዎ አዲስ ይፍጠሩ።');
           return;
         }
         if (res.status === 403) {
@@ -551,7 +551,7 @@ export default function App() {
         setCurrentRole('agent');
         closeAgentAccessModal();
         await loadAgentQueue(trimmedCode);
-        showToast('ወደ ኤጀንት ክፍል በተሳካ ሁኔታ ገብተዋል!', true);
+        showToast('ወደ ደላላ ክፍል በተሳካ ሁኔታ ገብተዋል!', true);
       }
     } catch {
       setAgentAuthError('የኢንተርኔት ወይም የአገልጋይ ግንኙነት ተቋርጧል። እባክዎ እንደገና ይሞክሩ።');
@@ -592,8 +592,8 @@ export default function App() {
               <button
                 type="button"
                 onClick={isAgentUnlocked ? lockAgentPortal : openAgentAccessModal}
-                aria-label={isAgentUnlocked ? 'የኤጀንት ክፍል ዝጋ' : 'የኤጀንት መግቢያ'}
-                title={isAgentUnlocked ? 'የኤጀንት ክፍል ዝጋ' : 'የኤጀንት መግቢያ'}
+                aria-label={isAgentUnlocked ? 'የደላላ ክፍል ዝጋ' : 'የደላላ መግቢያ'}
+                title={isAgentUnlocked ? 'የደላላ ክፍል ዝጋ' : 'የደላላ መግቢያ'}
                 className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center border transition-all cursor-pointer ${
                   isAgentUnlocked
                     ? 'bg-[#E5B94C] border-[#F3D680] text-[#072930] hover:brightness-105'
@@ -609,7 +609,7 @@ export default function App() {
 
           <div className="luxury-hairline h-px my-2.5" aria-hidden="true"></div>
 
-          {/* Recessed Brushed-Gold Role Switcher (ገዢ / ሻጭ — ኤጀንት only when unlocked) */}
+          {/* Recessed Brushed-Gold Role Switcher (ገዢ / ሻጭ — ደላላ only when unlocked) */}
           <div
             className={`grid ${isAgentUnlocked ? 'grid-cols-3' : 'grid-cols-2'} gap-1.5 bg-black/25 p-1 rounded-2xl border border-white/10 sm:max-w-sm sm:mx-auto`}
             role="tablist"
@@ -658,7 +658,7 @@ export default function App() {
                 }`}
               >
                 <i className="fa-solid fa-user-tie text-[11px]"></i>
-                <span>ኤጀንት</span>
+                <span>ደላላ</span>
               </button>
             )}
           </div>
@@ -841,7 +841,7 @@ export default function App() {
                               የፈለጉት ዕቃ ገበያ ውስጥ አልተገኘም?
                             </h3>
                             <p className="text-xs text-birr-ink/75 mt-1 leading-relaxed max-w-xs mx-auto">
-                              ፍላጎትዎን እዚህ ያስቀምጡ — ኤጀንቶች አፈላልገው ያገናኙዎታል።
+                              ፍላጎትዎን እዚህ ያስቀምጡ — ደላሎች አፈላልገው ያገናኙዎታል።
                             </p>
                             <div className="mt-3.5 flex gap-2 max-w-xs mx-auto">
                               {listings.length > 0 && (
@@ -921,7 +921,7 @@ export default function App() {
                         <div className="min-w-0">
                           <p className="text-[13px] font-extrabold text-[#072930]">የሚፈልጉትን ዕቃ አጡ?</p>
                           <p className="text-[11px] text-[#072930]/68 font-medium truncate">
-                            ፍላጎትዎን ያስቀምጡ — ኤጀንቶች አፈላልገው ያገናኙዎታል
+                            ፍላጎትዎን ያስቀምጡ — ደላሎች አፈላልገው ያገናኙዎታል
                           </p>
                         </div>
                       </div>
@@ -944,7 +944,7 @@ export default function App() {
                     <div>
                       <h2 className="text-lg font-extrabold text-birr-ink">ትዕዛዞቼ እና ፍላጎቶቼ</h2>
                       <p className="text-xs text-birr-ink/75 font-medium">
-                        የግዢ ጥያቄዎችዎ እና ለኤጀንት የተላኩ ፍላጎቶች
+                        የግዢ ጥያቄዎችዎ እና ለደላላ የተላኩ ፍላጎቶች
                       </p>
                     </div>
                     <button
@@ -979,7 +979,7 @@ export default function App() {
                                 </span>
                                 {isMatched ? (
                                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-birr-forest/15 text-birr-forest border border-birr-forest/25">
-                                    <i className="fa-solid fa-circle-check"></i> ኤጀንት ተመድቧል
+                                    <i className="fa-solid fa-circle-check"></i> ደላላ ተመድቧል
                                   </span>
                                 ) : (
                                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-birr-gold/25 text-birr-ink border border-birr-gold/45">
@@ -1001,11 +1001,11 @@ export default function App() {
                                   <p className="text-birr-forest font-extrabold">
                                     ✓{' '}
                                     {w.agentReply ||
-                                      'ኤጀንቱ ተመሳሳይ አቅራቢ አግኝቷል! በስልክ ቁጥር 0911-22-3344 ይገናኙ።'}
+                                      'ደላላው ተመሳሳይ አቅራቢ አግኝቷል! በስልክ ቁጥር 0911-22-3344 ይገናኙ።'}
                                   </p>
                                 ) : (
                                   <p className="text-amber-900 font-semibold">
-                                    ⏳ ፍላጎትዎ ለተረጋገጡ የአለታ ወንዶ ኤጀንቶች ተላልፏል።
+                                    ⏳ ፍላጎትዎ ለተረጋገጡ የአለታ ወንዶ ደላሎች ተላልፏል።
                                   </p>
                                 )}
                               </div>
@@ -1038,7 +1038,7 @@ export default function App() {
                                 </span>
                                 {isVerified ? (
                                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-birr-forest/15 text-birr-forest border border-birr-forest/25">
-                                    <i className="fa-solid fa-circle-check"></i> ኤጀንት ተመድቧል
+                                    <i className="fa-solid fa-circle-check"></i> ደላላ ተመድቧል
                                   </span>
                                 ) : (
                                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-birr-gold/25 text-birr-ink border border-birr-gold/45">
@@ -1073,8 +1073,8 @@ export default function App() {
                                   }`}
                                 >
                                   {isVerified
-                                    ? '✓ ኤጀንቱ ከሻጩ ጋር ተነጋግሯል፤ የመገናኛ ቀጠሮ ተይዟል (ስልክ፡ 0911-22-3344)።'
-                                    : '⏳ ኤጀንቱ የንብረቱን ትክክለኛነት እያረጋገጠ ነው። ማንነትዎ ስውር ነው።'}
+                                    ? '✓ ደላላው ከሻጩ ጋር ተነጋግሯል፤ የመገናኛ ቀጠሮ ተይዟል (ስልክ፡ 0911-22-3344)።'
+                                    : '⏳ ደላላው የንብረቱን ትክክለኛነት እያረጋገጠ ነው። ማንነትዎ ስውር ነው።'}
                                 </p>
                               </div>
                             </div>
@@ -1098,7 +1098,7 @@ export default function App() {
                     <div>
                       <h2 className="text-base font-extrabold text-birr-ink">አዲስ ዕቃ / ንብረት ይለጥፉ</h2>
                       <p className="text-xs text-birr-ink/75">
-                        ስልክ ቁጥርዎ ከህዝብ ስውር ነው፤ ኤጀንቱ ብቻ ያገናኝዎታል
+                        ስልክ ቁጥርዎ ከህዝብ ስውር ነው፤ ደላላው ብቻ ያገናኝዎታል
                       </p>
                     </div>
                     <span className="w-9 h-9 rounded-2xl bg-birr-forest/15 border border-birr-forest/25 text-birr-forest flex items-center justify-center shrink-0">
@@ -1224,7 +1224,7 @@ export default function App() {
                       className="w-full bg-gradient-to-r from-birr-forest to-birr-sage hover:from-birr-ink hover:to-birr-forest active:scale-[0.99] text-white font-extrabold py-3.5 px-4 rounded-xl text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <i className="fa-solid fa-paper-plane text-birr-goldBright"></i>
-                      <span>በኤጀንት ማረጋገጫ ገበያ ላይ ይልቀቁ</span>
+                      <span>በደላላ ማረጋገጫ ገበያ ላይ ይልቀቁ</span>
                     </button>
                   </form>
                 </div>
@@ -1273,18 +1273,18 @@ export default function App() {
             </section>
           )}
 
-          {/* VIEW 3: AGENT WORKSPACE (ኤጀንት — visible ONLY when unlocked) */}
+          {/* VIEW 3: BROKER WORKSPACE (ደላላ — visible ONLY when unlocked) */}
           {currentRole === 'agent' && isAgentUnlocked && (
             <section id="view-agent" className="fade-in space-y-4">
-              {/* Verified Agent & 2% Commission Tracker Card */}
+              {/* Verified Broker & 2% Commission Tracker Card */}
               <div className="glass-dark-ink text-white rounded-3xl p-4 relative overflow-hidden">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-gradient-to-r from-birr-gold to-birr-goldBright text-birr-ink mb-2">
-                      <i className="fa-solid fa-certificate"></i> የተረጋገጠ ኤጀንት #
+                      <i className="fa-solid fa-certificate"></i> የተረጋገጠ ደላላ #
                       {agentLabel || 'AW-04'}
                     </span>
-                    <h2 className="text-base font-extrabold">የኤጀንት ማጣሪያ እና ኮሚሽን ቋት</h2>
+                    <h2 className="text-base font-extrabold">የደላላ ማጣሪያ እና ኮሚሽን ቋት</h2>
                     <p className="text-xs text-white/80 mt-0.5">
                       የገዢ ጥያቄዎችን እና ያልተገኙ ዕቃዎች ፍላጎትን ያገናኙ
                     </p>
@@ -1598,7 +1598,7 @@ export default function App() {
                   <span id="detail-condition-pill" className="font-bold text-[#072930]/80 truncate">
                     ሁኔታ፦ {activeDetailItem.condition || 'ንጹህ / ዝግጁ'}
                   </span>
-                  <span className="text-[#0D5560] font-extrabold shrink-0">በኤጀንት የተረጋገጠ</span>
+                  <span className="text-[#0D5560] font-extrabold shrink-0">በደላላ የተረጋገጠ</span>
                 </div>
               </div>
 
@@ -1675,7 +1675,7 @@ export default function App() {
                     htmlFor="agent-quick-question"
                     className="block text-xs font-extrabold text-birr-ink"
                   >
-                    ለኤጀንቱ ጥያቄዎን ይጻፉ፦
+                    ለደላላው ጥያቄዎን ይጻፉ፦
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -1712,7 +1712,7 @@ export default function App() {
                   className="col-span-2 py-3.5 px-3 rounded-2xl text-xs font-extrabold bg-white/85 hover:bg-white text-birr-ink border border-birr-gold/50 shadow-2xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <i className="fa-solid fa-comment-dots text-birr-forest"></i>
-                  <span>ለኤጀንት ጥያቄ ጠይቅ</span>
+                  <span>ለደላላ ጥያቄ ጠይቅ</span>
                 </button>
                 <button
                   type="button"
@@ -1752,7 +1752,7 @@ export default function App() {
               <div className="flex items-start justify-between gap-3 mb-3">
                 <div>
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-birr-forest/15 text-birr-forest border border-birr-forest/20 mb-1">
-                    <i className="fa-solid fa-shield-check"></i> በኤጀንት የተጠበቀ ግብይት
+                    <i className="fa-solid fa-shield-check"></i> በደላላ የተጠበቀ ግብይት
                   </span>
                   <h3
                     id="modal-item-title"
@@ -1779,7 +1779,7 @@ export default function App() {
                   </span>
                 </div>
                 <div className="flex justify-between text-xs text-birr-ink/80">
-                  <span>የኤጀንት አገልግሎት ክፍያ (2%)፦</span>
+                  <span>የደላላ አገልግሎት ክፍያ (2%)፦</span>
                   <span id="modal-agent-fee" className="font-extrabold text-amber-800">
                     {formatBirr(Math.round(selectedItemForOrder.price * 0.02))}
                   </span>
@@ -1787,7 +1787,7 @@ export default function App() {
                 <div className="border-t border-birr-ink/10 pt-2 flex items-start gap-2 text-[11px] text-birr-ink/75">
                   <i className="fa-solid fa-lock text-birr-forest mt-0.5"></i>
                   <span>
-                    ስልክ ቁጥርዎ ለሻጩ በቀጥታ አይሰጥም። ኤጀንቱ ዕቃውን ካረጋገጠ በኋላ በአካል እንዲገናኙ ያደርጋል።
+                    ስልክ ቁጥርዎ ለሻጩ በቀጥታ አይሰጥም። ደላላው ዕቃውን ካረጋገጠ በኋላ በአካል እንዲገናኙ ያደርጋል።
                   </span>
                 </div>
               </div>
@@ -1795,7 +1795,7 @@ export default function App() {
               <form onSubmit={submitBuyerOrder} className="space-y-3">
                 <div>
                   <label htmlFor="buyer-name" className="block text-xs font-bold text-birr-ink mb-1">
-                    የእርስዎ ስም (ለኤጀንቱ ብቻ የሚታይ) *
+                    የእርስዎ ስም (ለደላላው ብቻ የሚታይ) *
                   </label>
                   <input
                     type="text"
@@ -1826,7 +1826,7 @@ export default function App() {
 
                 <div>
                   <label htmlFor="buyer-note" className="block text-xs font-bold text-birr-ink mb-1">
-                    ለኤጀንቱ የሚላክ መልዕክት / የመጎብኛ ቀን
+                    ለደላላው የሚላክ መልዕክት / የመጎብኛ ቀን
                   </label>
                   <input
                     type="text"
@@ -1851,7 +1851,7 @@ export default function App() {
                     className="w-2/3 py-3 rounded-xl text-sm font-extrabold bg-gradient-to-r from-birr-forest to-birr-sage hover:from-birr-ink hover:to-birr-forest text-white shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <i className="fa-solid fa-check-circle text-birr-goldBright"></i>
-                    <span>ጥያቄውን ለኤጀንት ላክ</span>
+                    <span>ጥያቄውን ለደላላ ላክ</span>
                   </button>
                 </div>
               </form>
@@ -1885,10 +1885,10 @@ export default function App() {
                     id="wishlist-modal-title"
                     className="text-lg font-extrabold text-birr-ink leading-snug"
                   >
-                    የሚፈልጉትን ዕቃ ለኤጀንቶች ይንገሩ
+                    የሚፈልጉትን ዕቃ ለደላሎች ይንገሩ
                   </h3>
                   <p className="text-xs text-birr-ink/75 mt-0.5">
-                    ገበያ ውስጥ ያጡትን ዕቃ እዚህ ያስቀምጡ፤ ኤጀንቶች ሲያገኙ ያሳውቁዎታል።
+                    ገበያ ውስጥ ያጡትን ዕቃ እዚህ ያስቀምጡ፤ ደላሎች ሲያገኙ ያሳውቁዎታል።
                   </p>
                 </div>
                 <button
@@ -2015,18 +2015,18 @@ export default function App() {
               <div className="flex items-start justify-between gap-3 mb-3">
                 <div>
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-birr-forest/15 text-birr-forest border border-birr-forest/25 mb-1">
-                    <i className="fa-solid fa-shield-halved"></i> ለኤጀንት ብቻ
+                    <i className="fa-solid fa-shield-halved"></i> ለደላላ ብቻ
                   </span>
                   <h3
                     id="agent-auth-title"
                     className="text-lg font-extrabold text-birr-ink leading-snug"
                   >
-                    {agentConfigured ? 'የኤጀንት መግቢያ' : 'የኤጀንት መለያ ይፍጠሩ'}
+                    {agentConfigured ? 'የደላላ መግቢያ' : 'የደላላ መለያ ይፍጠሩ'}
                   </h3>
                   <p className="text-xs text-birr-ink/75 mt-0.5">
                     {agentConfigured
-                      ? 'የኤጀንት ክፍሉን ለመክፈት የግል የሚስጥር ኮድዎን ያስገቡ።'
-                      : 'ይህ ክፍል ለተረጋገጡ ኤጀንቶች ብቻ የተዘጋጀ ነው። ለመጀመር የግል ኮድዎን ያዘጋጁ።'}
+                      ? 'የደላላ ክፍሉን ለመክፈት የግል የሚስጥር ኮድዎን ያስገቡ።'
+                      : 'ይህ ክፍል ለተረጋገጡ ደላሎች ብቻ የተዘጋጀ ነው። ለመጀመር የግል ኮድዎን ያዘጋጁ።'}
                   </p>
                 </div>
                 <button
@@ -2046,7 +2046,7 @@ export default function App() {
                         htmlFor="agent-label-input"
                         className="block text-xs font-bold text-birr-ink mb-1"
                       >
-                        የኤጀንት መለያ ስም *
+                        የደላላ መለያ ስም *
                       </label>
                       <input
                         type="text"

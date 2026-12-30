@@ -122,9 +122,9 @@ async function startServer() {
         category,
         location,
         emoji: CATEGORY_EMOJIS[category] || '📦',
-        condition: 'በሻጭ የቀረበ • በኤጀንት የሚረጋገጥ',
+        condition: 'በሻጭ የቀረበ • በደላላ የሚረጋገጥ',
         specs: location ? `${category} • ${location}` : category,
-        description: description || 'በጥሩ ሁኔታ ላይ የሚገኝ፣ በኤጀንት በኩል ለሽያጭ የቀረበ።',
+        description: description || 'በጥሩ ሁኔታ ላይ የሚገኝ፣ በደላላ በኩል ለሽያጭ የቀረበ።',
         sellerCode: `ሻጭ #AW-${shortTag} (ማንነቱ ስውር)`,
         sellerPhone,
       });
@@ -389,7 +389,7 @@ async function startServer() {
       const wishCode = sanitizeText(req.params.wishCode, 32);
       const reply =
         sanitizeText(req.body?.agentReply, 400) ||
-        'የሚፈልጉት ዓይነት ዕቃ አለታ ወንዶ ውስጥ ተገኝቷል! በአካል ለማየት ኤጀንቱን ያግኙ (0911-22-3344)።';
+        'የሚፈልጉት ዓይነት ዕቃ አለታ ወንዶ ውስጥ ተገኝቷል! በአካል ለማየት ደላላውን ያግኙ (0911-22-3344)።';
       const updated = await markWishMatched(wishCode, reply);
       if (!updated) {
         res.status(404).json({ error: 'Wish not found.' });

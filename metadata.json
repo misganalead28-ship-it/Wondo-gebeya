@@ -1,6 +1,6 @@
 {
   "name": "አለታ ወንዶ ኦንላይን ማርኬት",
-  "description": "በኤጀንት የተረጋገጠ አስተማማኝ እና ማንነቱ ስውር የአለታ ወንዶ ኦንላይን ገበያ (Aleta Wondo Online Market).",
+  "description": "በደላላ የተረጋገጠ አስተማማኝ እና ማንነቱ ስውር የአለታ ወንዶ ኦንላይን ገበያ (Aleta Wondo Online Market).",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
