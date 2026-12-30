@@ -2,7 +2,9 @@ import { onAuthStateChanged, type User } from 'firebase/auth';
 import { FormEvent, KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ListingCard } from './components/ListingCard';
 import { ListingMedia } from './components/ListingMedia';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { PromoCarousel } from './components/PromoCarousel';
+import { PWAInstallButton } from './components/PWAInstallButton';
 import {
   CATEGORIES,
   CATEGORY_EMOJIS,
@@ -645,8 +647,9 @@ export default function App() {
               </div>
             </div>
 
-            {/* Header Utility Actions (Privacy, Account, Agent Lock) */}
+            {/* Header Utility Actions (Install, Privacy, Account, Agent Lock) */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <PWAInstallButton />
               <button
                 type="button"
                 onClick={() => setPrivacyInfoOpen((prev) => !prev)}
@@ -2272,6 +2275,7 @@ export default function App() {
           </div>
         </div>
       )}
+      <OfflineIndicator />
     </div>
   );
 }
