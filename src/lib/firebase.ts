@@ -23,31 +23,61 @@ if (typeof window !== 'undefined') {
 export const signInWithGoogle = () => signInWithPopup(auth, googleAuthProvider);
 export const logOut = () => signOut(auth);
 
-export async function authFetch(input: string, init: RequestInit = {}): Promise<Response> {
-  await auth.authStateReady();
-  const user = auth.currentUser;
-  if (!user) {
-    throw new Error('AUTH_REQUIRED');
+const GUEST_ID_KEY = 'aw_guest_id';
+
+export function getGuestId(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    const existing = window.localStorage.getItem(GUEST_ID_KEY);
+    if (
+      existing &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(existing)
+    ) {
+      return existing;
+    }
+    const generated =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+            const r = (Math.random() * 16) | 0;
+            const v = c === 'x' ? r : (r & 0x3) | 0x8;
+            return v.toString(16);
+          });
+    window.localStorage.setItem(GUEST_ID_KEY, generated);
+    return generated;
+  } catch {
+    return '';
   }
-  const token = await user.getIdToken();
+}
+
+async function buildAuthHeaders(init: RequestInit = {}): Promise<Headers> {
   const headers = new Headers(init.headers);
-  headers.set('Authorization', `Bearer ${token}`);
+  const guestId = getGuestId();
+  if (guestId) {
+    headers.set('X-Guest-Id', guestId);
+  }
+  try {
+    await auth.authStateReady();
+    const user = auth.currentUser;
+    if (user) {
+      const token = await user.getIdToken();
+      headers.set('Authorization', `Bearer ${token}`);
+    }
+  } catch {
+    // Proceed seamlessly with anonymous guest identity
+  }
   if (typeof init.body === 'string' && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
+  return headers;
+}
+
+export async function authFetch(input: string, init: RequestInit = {}): Promise<Response> {
+  const headers = await buildAuthHeaders(init);
   return fetch(input, { ...init, headers });
 }
 
 export async function optionalAuthFetch(input: string, init: RequestInit = {}): Promise<Response> {
-  await auth.authStateReady();
-  const user = auth.currentUser;
-  const headers = new Headers(init.headers);
-  if (user) {
-    const token = await user.getIdToken();
-    headers.set('Authorization', `Bearer ${token}`);
-  }
-  if (typeof init.body === 'string' && !headers.has('Content-Type')) {
-    headers.set('Content-Type', 'application/json');
-  }
+  const headers = await buildAuthHeaders(init);
   return fetch(input, { ...init, headers });
 }

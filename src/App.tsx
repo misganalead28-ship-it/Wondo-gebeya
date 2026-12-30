@@ -1,4 +1,3 @@
-import { onAuthStateChanged, type User } from 'firebase/auth';
 import { FormEvent, KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ListingCard } from './components/ListingCard';
 import { ListingMedia } from './components/ListingMedia';
@@ -11,7 +10,7 @@ import {
   ITEM_CATEGORIES,
   formatBirr,
 } from './data';
-import { auth, authFetch, logOut, optionalAuthFetch, signInWithGoogle } from './lib/firebase';
+import { authFetch, optionalAuthFetch } from './lib/firebase';
 import type {
   AgentSubTab,
   BottomTab,
@@ -25,9 +24,6 @@ import type {
 } from './types';
 
 export default function App() {
-  const [authUser, setAuthUser] = useState<User | null>(null);
-  const [authReady, setAuthReady] = useState(false);
-
   const [listings, setListings] = useState<Listing[]>([]);
   const [listingsLoading, setListingsLoading] = useState(true);
   const [listingsError, setListingsError] = useState(false);
@@ -135,33 +131,9 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setAuthUser(user);
-      setAuthReady(true);
-      if (user) {
-        setBuyerName((prev) => prev || user.displayName || '');
-      } else {
-        setOrders([]);
-        setBuyerWishes([]);
-        setAgentOrders([]);
-        setAgentWishes([]);
-        setAgentConfigured(false);
-        setAgentLabel(null);
-        setAgentSessionCode('');
-        setIsAgentUnlocked(false);
-        setCurrentRole((prev) => (prev === 'agent' ? 'buyer' : prev));
-      }
-    });
-    return () => unsubscribe();
-  }, []);
-
-  useEffect(() => {
-    if (!authReady) return;
     void loadListings();
-    if (authUser) {
-      void loadUserData();
-    }
-  }, [authReady, authUser, loadListings, loadUserData]);
+    void loadUserData();
+  }, [loadListings, loadUserData]);
 
   useEffect(() => {
     return () => {
@@ -249,37 +221,6 @@ export default function App() {
     }
   }
 
-  async function ensureSignedIn(): Promise<User | null> {
-    if (auth.currentUser) return auth.currentUser;
-    try {
-      const cred = await signInWithGoogle();
-      setAuthUser(cred.user);
-      return cred.user;
-    } catch {
-      showToast('ለመቀጠል እባክዎ በGoogle ይግቡ።');
-      return null;
-    }
-  }
-
-  async function handleHeaderSignIn() {
-    try {
-      const cred = await signInWithGoogle();
-      setAuthUser(cred.user);
-      showToast('በተሳካ ሁኔታ ገብተዋል!', true);
-    } catch {
-      showToast('መግባት አልተቻለም። እባክዎ እንደገና ይሞክሩ።');
-    }
-  }
-
-  async function handleHeaderSignOut() {
-    try {
-      await logOut();
-      showToast('ከመለያዎ ወጥተዋል።');
-    } catch {
-      showToast('መውጣት አልተቻለም።');
-    }
-  }
-
   async function submitQuickAgentQuestion() {
     if (!activeDetailItem) return;
     const question = agentQuickQuestion.trim();
@@ -288,9 +229,6 @@ export default function App() {
       return;
     }
 
-    const user = await ensureSignedIn();
-    if (!user) return;
-
     const phone = buyerPhone.trim() || 'በስልክ ያግኙኝ';
     try {
       const res = await authFetch('/api/orders', {
@@ -298,7 +236,7 @@ export default function App() {
         body: JSON.stringify({
           itemId: activeDetailItem.id,
           kind: 'inquiry',
-          buyerName: buyerName.trim() || user.displayName || 'ገዢ',
+          buyerName: buyerName.trim() || 'ገዢ',
           buyerPhone: phone,
           note: `ጥያቄ ለኤጀንት፦ ${question}`,
         }),
@@ -326,10 +264,7 @@ export default function App() {
     e.preventDefault();
     if (!selectedItemForOrder) return;
 
-    const user = await ensureSignedIn();
-    if (!user) return;
-
-    const cleanName = buyerName.trim() || user.displayName || 'ገዢ';
+    const cleanName = buyerName.trim() || 'ገዢ';
     const cleanPhone = buyerPhone.trim();
     const cleanNote = buyerNote.trim() || 'በአካል ለማየት እና ለመደራደር ዝግጁ ነኝ';
 
@@ -374,9 +309,6 @@ export default function App() {
     const parsedBudget = parseInt(wishBudget, 10);
     if (!wishDescription.trim() || Number.isNaN(parsedBudget) || parsedBudget < 1) return;
 
-    const user = await ensureSignedIn();
-    if (!user) return;
-
     try {
       const res = await authFetch('/api/wishes', {
         method: 'POST',
@@ -385,7 +317,7 @@ export default function App() {
           description: wishDescription.trim(),
           budget: parsedBudget,
           note: wishNote.trim(),
-          buyerName: buyerName.trim() || user.displayName || 'ገዢ',
+          buyerName: buyerName.trim() || 'ገዢ',
           buyerPhone: buyerPhone.trim() || 'በስልክ ያግኙኝ',
         }),
       });
@@ -408,9 +340,6 @@ export default function App() {
     e.preventDefault();
     const parsedPrice = parseInt(itemPrice, 10);
     if (!itemTitle.trim() || Number.isNaN(parsedPrice) || parsedPrice < 1) return;
-
-    const user = await ensureSignedIn();
-    if (!user) return;
 
     try {
       const res = await authFetch('/api/listings', {
@@ -532,11 +461,6 @@ export default function App() {
     e.preventDefault();
     setAgentAuthError('');
 
-    if (!authUser) {
-      setAgentAuthError('እባክዎ መጀመሪያ በGoogle ይግቡ።');
-      return;
-    }
-
     const trimmedCode = agentInputCode.trim();
     if (trimmedCode.length < 4) {
       setAgentAuthError('የሚስጥር ኮዱ ቢያንስ 4 ቁጥር ወይም ፊደል መሆን አለበት።');
@@ -623,30 +547,9 @@ export default function App() {
               </div>
             </div>
 
-            {/* Header Utility Actions (Install, Account, Agent Lock) */}
-            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            {/* Header Utility Actions (Install, Agent Lock) */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <PWAInstallButton />
-              {authUser ? (
-                <button
-                  type="button"
-                  onClick={handleHeaderSignOut}
-                  aria-label="ውጣ"
-                  title={`${authUser.email || 'መለያ'} — ውጣ`}
-                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center border bg-[#E5B94C]/20 border-[#E5B94C]/55 text-[#F6DF9C] hover:bg-[#E5B94C]/30 text-xs font-extrabold transition-all cursor-pointer"
-                >
-                  {(authUser.displayName || authUser.email || 'U').charAt(0).toUpperCase()}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleHeaderSignIn}
-                  aria-label="በGoogle ይግቡ"
-                  title="በGoogle ይግቡ"
-                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center border bg-white/10 border-[#E5B94C]/30 text-[#FAF6EC]/90 hover:bg-white/20 hover:text-[#F6DF9C] transition-all cursor-pointer"
-                >
-                  <i className="fa-solid fa-user text-[10.5px] sm:text-[11px]"></i>
-                </button>
-              )}
               <button
                 type="button"
                 onClick={isAgentUnlocked ? lockAgentPortal : openAgentAccessModal}
@@ -2079,18 +1982,12 @@ export default function App() {
                     id="agent-auth-title"
                     className="text-lg font-extrabold text-birr-ink leading-snug"
                   >
-                    {!authUser
-                      ? 'በGoogle ይግቡ'
-                      : agentConfigured
-                        ? 'የኤጀንት መግቢያ'
-                        : 'የኤጀንት መለያ ይፍጠሩ'}
+                    {agentConfigured ? 'የኤጀንት መግቢያ' : 'የኤጀንት መለያ ይፍጠሩ'}
                   </h3>
                   <p className="text-xs text-birr-ink/75 mt-0.5">
-                    {!authUser
-                      ? 'የኤጀንት ክፍሉን ለመክፈት መጀመሪያ በGoogle መለያዎ ይግቡ።'
-                      : agentConfigured
-                        ? 'የኤጀንት ክፍሉን ለመክፈት የግል የሚስጥር ኮድዎን ያስገቡ።'
-                        : 'ይህ ክፍል ለተረጋገጡ ኤጀንቶች ብቻ የተዘጋጀ ነው። ለመጀመር የግል ኮድዎን ያዘጋጁ።'}
+                    {agentConfigured
+                      ? 'የኤጀንት ክፍሉን ለመክፈት የግል የሚስጥር ኮድዎን ያስገቡ።'
+                      : 'ይህ ክፍል ለተረጋገጡ ኤጀንቶች ብቻ የተዘጋጀ ነው። ለመጀመር የግል ኮድዎን ያዘጋጁ።'}
                   </p>
                 </div>
                 <button
@@ -2103,19 +2000,7 @@ export default function App() {
                 </button>
               </div>
 
-              {!authUser ? (
-                <div className="space-y-3 pt-1">
-                  <button
-                    type="button"
-                    onClick={handleHeaderSignIn}
-                    className="w-full py-3 rounded-xl text-sm font-extrabold bg-gradient-to-r from-birr-ink to-birr-forest text-white shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <i className="fa-brands fa-google text-birr-goldBright"></i>
-                    <span>በGoogle ይግቡ</span>
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleAgentAuthSubmit} className="space-y-3">
+              <form onSubmit={handleAgentAuthSubmit} className="space-y-3">
                   {!agentConfigured && (
                     <div>
                       <label
@@ -2201,7 +2086,6 @@ export default function App() {
                     </button>
                   </div>
                 </form>
-              )}
             </div>
           </div>
         </div>
