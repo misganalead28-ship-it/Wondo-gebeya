@@ -1,0 +1,35 @@
+{
+  "id": "/",
+  "name": "አለታ ወንዶ ኦንላይን ማርኬት",
+  "short_name": "አለታ ማርኬት",
+  "description": "በኤጀንት የተረጋገጠ አስተማማኝ እና ማንነቱ ስውር የአለታ ወንዶ ኦንላይን ገበያ (Aleta Wondo Online Market).",
+  "lang": "am",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#093A44",
+  "background_color": "#DCEEF4",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

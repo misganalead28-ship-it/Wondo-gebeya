@@ -12,50 +12,20 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
+        injectRegister: null,
+        filename: 'sw.js',
+        manifest: false,
         includeAssets: [
+          'manifest.json',
           'favicon.png',
           'apple-touch-icon.png',
           'pwa-192x192.png',
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
         ],
-        manifest: {
-          id: '/',
-          name: 'አለታ ወንዶ ኦንላይን ማርኬት',
-          short_name: 'አለታ ማርኬት',
-          description:
-            'በኤጀንት የተረጋገጠ አስተማማኝ እና ማንነቱ ስውር የአለታ ወንዶ ኦንላይን ገበያ (Aleta Wondo Online Market).',
-          theme_color: '#093A44',
-          background_color: '#DCEEF4',
-          display: 'standalone',
-          orientation: 'portrait-primary',
-          lang: 'am',
-          start_url: '/',
-          scope: '/',
-          icons: [
-            {
-              src: '/pwa-192x192.png',
-              sizes: '192x192',
-              type: 'image/png',
-              purpose: 'any',
-            },
-            {
-              src: '/pwa-512x512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'any',
-            },
-            {
-              src: '/pwa-maskable-512x512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'maskable',
-            },
-          ],
-        },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,svg,webp,woff,woff2}'],
-          navigateFallbackDenylist: [/^\/api\//],
+          globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,svg,webp,woff,woff2,json}'],
+          navigateFallbackDenylist: [/^\/api\//, /^\/manifest\.(json|webmanifest)$/, /^\/sw\.js$/],
           runtimeCaching: [
             {
               urlPattern: /\/api\/listings(\?.*)?$/i,
@@ -117,8 +87,7 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
-          type: 'module',
+          enabled: false,
         },
       }),
       // Copies src/assets into dist/ so root-relative URLs like

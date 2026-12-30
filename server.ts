@@ -387,6 +387,27 @@ async function startServer() {
 
   const port = Number(process.env.PORT) || 3000;
   const isProd = process.env.NODE_ENV === 'production';
+  const publicDir = path.resolve(__dirname, 'public');
+  const distPath = path.resolve(__dirname, 'dist');
+  const staticRoot = isProd ? distPath : publicDir;
+
+  // Serve PWA manifest and service worker with strict MIME & scope headers
+  const serveManifest = (_req: Request, res: Response) => {
+    const manifestFile = path.join(staticRoot, 'manifest.json');
+    res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(manifestFile);
+  };
+  app.get('/manifest.json', serveManifest);
+  app.get('/manifest.webmanifest', serveManifest);
+
+  app.get('/sw.js', (_req: Request, res: Response) => {
+    const swFile = path.join(staticRoot, 'sw.js');
+    res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+    res.setHeader('Service-Worker-Allowed', '/');
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.sendFile(swFile);
+  });
 
   if (!isProd) {
     const vite = await createViteServer({
@@ -395,7 +416,6 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    const distPath = path.resolve(__dirname, 'dist');
     app.use(express.static(distPath));
     app.get(/.*/, (_req: Request, res: Response) => {
       res.sendFile(path.join(distPath, 'index.html'));
