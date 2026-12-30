@@ -1,15 +1,14 @@
-import { FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import { FormEvent, KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CATEGORIES,
   CATEGORY_EMOJIS,
   CATEGORY_GRADIENTS,
-  INITIAL_BUYER_WISHES,
-  INITIAL_LISTINGS,
-  INITIAL_ORDERS,
   ITEM_CATEGORIES,
   LOCATIONS,
   formatBirr,
 } from './data';
+import { auth, authFetch, logOut, optionalAuthFetch, signInWithGoogle } from './lib/firebase';
 import type {
   AgentSubTab,
   BottomTab,
@@ -22,60 +21,18 @@ import type {
   ToastState,
 } from './types';
 
-const LISTINGS_STORAGE_KEY = 'aleta_wondo_listings_v2';
-const ORDERS_STORAGE_KEY = 'aleta_wondo_orders_v2';
-const WISHES_STORAGE_KEY = 'aleta_wondo_wishes_v2';
-const AGENT_AUTH_STORAGE_KEY = 'aleta_wondo_agent_auth_v1';
-
-interface AgentAuthRecord {
-  label: string;
-  hash: string;
-}
-
-function loadStored<T>(key: string, fallback: T): T {
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return fallback;
-    const parsed = JSON.parse(raw) as T;
-    return Array.isArray(parsed) ? parsed : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function loadAgentAuth(): AgentAuthRecord | null {
-  try {
-    const raw = window.localStorage.getItem(AGENT_AUTH_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<AgentAuthRecord>;
-    if (typeof parsed.hash === 'string' && typeof parsed.label === 'string') {
-      return { label: parsed.label, hash: parsed.hash };
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-async function hashAgentCode(code: string): Promise<string> {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(`aleta-wondo-agent::${code}`);
-  const digest = await window.crypto.subtle.digest('SHA-256', data);
-  return Array.from(new Uint8Array(digest))
-    .map((byte) => byte.toString(16).padStart(2, '0'))
-    .join('');
-}
-
 export default function App() {
-  const [listings, setListings] = useState<Listing[]>(() =>
-    loadStored<Listing[]>(LISTINGS_STORAGE_KEY, INITIAL_LISTINGS),
-  );
-  const [orders, setOrders] = useState<Order[]>(() =>
-    loadStored<Order[]>(ORDERS_STORAGE_KEY, INITIAL_ORDERS),
-  );
-  const [buyerWishes, setBuyerWishes] = useState<BuyerWish[]>(() =>
-    loadStored<BuyerWish[]>(WISHES_STORAGE_KEY, INITIAL_BUYER_WISHES),
-  );
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+
+  const [listings, setListings] = useState<Listing[]>([]);
+  const [listingsLoading, setListingsLoading] = useState(true);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [buyerWishes, setBuyerWishes] = useState<BuyerWish[]>([]);
+
+  // Agent queue loaded from Cloud SQL only when unlocked with verified passcode
+  const [agentOrders, setAgentOrders] = useState<Order[]>([]);
+  const [agentWishes, setAgentWishes] = useState<BuyerWish[]>([]);
 
   const [currentRole, setCurrentRole] = useState<Role>('buyer');
   const [currentBottomTab, setCurrentBottomTab] = useState<BottomTab>('market');
@@ -91,8 +48,8 @@ export default function App() {
 
   // Modal 1: Direct Buy Request Modal
   const [selectedItemForOrder, setSelectedItemForOrder] = useState<Listing | null>(null);
-  const [buyerName, setBuyerName] = useState('አቶ ዳዊት በቀለ');
-  const [buyerPhone, setBuyerPhone] = useState('0916-00-1122');
+  const [buyerName, setBuyerName] = useState('');
+  const [buyerPhone, setBuyerPhone] = useState('');
   const [buyerNote, setBuyerNote] = useState('');
 
   // Modal 2: Clean Buyer Wishlist Modal ("ፍላጎት ማስቀመጫ")
@@ -107,7 +64,7 @@ export default function App() {
   const [itemPrice, setItemPrice] = useState('');
   const [itemTitle, setItemTitle] = useState('');
   const [itemLocation, setItemLocation] = useState<string>(LOCATIONS[0]);
-  const [sellerPhone, setSellerPhone] = useState('0916-44-5566');
+  const [sellerPhone, setSellerPhone] = useState('');
   const [itemDesc, setItemDesc] = useState('');
 
   // Toast notification state
@@ -118,8 +75,10 @@ export default function App() {
   });
   const toastTimerRef = useRef<number | null>(null);
 
-  // Agent-only access state (locked by default on every load)
-  const [agentAuth, setAgentAuth] = useState<AgentAuthRecord | null>(() => loadAgentAuth());
+  // Agent-only access state (locked by default; verified server-side against Cloud SQL)
+  const [agentConfigured, setAgentConfigured] = useState<boolean>(false);
+  const [agentLabel, setAgentLabel] = useState<string | null>(null);
+  const [agentSessionCode, setAgentSessionCode] = useState<string>('');
   const [isAgentUnlocked, setIsAgentUnlocked] = useState(false);
   const [agentModalOpen, setAgentModalOpen] = useState(false);
   const [agentInputLabel, setAgentInputLabel] = useState('AW-04');
@@ -128,29 +87,73 @@ export default function App() {
   const [agentAuthError, setAgentAuthError] = useState('');
   const [isAgentSubmitting, setIsAgentSubmitting] = useState(false);
 
-  useEffect(() => {
+  const loadListings = useCallback(async () => {
+    setListingsLoading(true);
     try {
-      window.localStorage.setItem(LISTINGS_STORAGE_KEY, JSON.stringify(listings));
-    } catch {
-      // Ignore storage quota errors
+      const res = await optionalAuthFetch('/api/listings');
+      if (!res.ok) throw new Error('Failed to load listings');
+      const data = (await res.json()) as { listings: Listing[] };
+      setListings(Array.isArray(data.listings) ? data.listings : []);
+    } catch (error) {
+      console.error('Error loading listings:', error);
+    } finally {
+      setListingsLoading(false);
     }
-  }, [listings]);
+  }, []);
+
+  const loadUserData = useCallback(async () => {
+    try {
+      const [ordersRes, wishesRes, agentStatusRes] = await Promise.all([
+        authFetch('/api/orders'),
+        authFetch('/api/wishes'),
+        authFetch('/api/agent/status'),
+      ]);
+      if (ordersRes.ok) {
+        const data = (await ordersRes.json()) as { orders: Order[] };
+        setOrders(Array.isArray(data.orders) ? data.orders : []);
+      }
+      if (wishesRes.ok) {
+        const data = (await wishesRes.json()) as { wishes: BuyerWish[] };
+        setBuyerWishes(Array.isArray(data.wishes) ? data.wishes : []);
+      }
+      if (agentStatusRes.ok) {
+        const data = (await agentStatusRes.json()) as { configured: boolean; label: string | null };
+        setAgentConfigured(Boolean(data.configured));
+        setAgentLabel(data.label ?? null);
+      }
+    } catch (error) {
+      console.error('Error loading user records:', error);
+    }
+  }, []);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(orders));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [orders]);
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setAuthUser(user);
+      setAuthReady(true);
+      if (user) {
+        setBuyerName((prev) => prev || user.displayName || '');
+      } else {
+        setOrders([]);
+        setBuyerWishes([]);
+        setAgentOrders([]);
+        setAgentWishes([]);
+        setAgentConfigured(false);
+        setAgentLabel(null);
+        setAgentSessionCode('');
+        setIsAgentUnlocked(false);
+        setCurrentRole((prev) => (prev === 'agent' ? 'buyer' : prev));
+      }
+    });
+    return () => unsubscribe();
+  }, []);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(WISHES_STORAGE_KEY, JSON.stringify(buyerWishes));
-    } catch {
-      // Ignore storage quota errors
+    if (!authReady) return;
+    void loadListings();
+    if (authUser) {
+      void loadUserData();
     }
-  }, [buyerWishes]);
+  }, [authReady, authUser, loadListings, loadUserData]);
 
   useEffect(() => {
     return () => {
@@ -196,20 +199,20 @@ export default function App() {
   const totalBadgeCount = orders.length + buyerWishes.length;
 
   const totalCommission = useMemo(() => {
-    const dealsCommission = orders
+    const dealsCommission = agentOrders
       .filter((o) => o.status === 'verified')
       .reduce((sum, o) => sum + o.commission, 0);
-    const wishesCommission = buyerWishes
+    const wishesCommission = agentWishes
       .filter((w) => w.status === 'matched')
       .reduce((sum, w) => sum + Math.round(w.budget * 0.02), 0);
     return dealsCommission + wishesCommission;
-  }, [orders, buyerWishes]);
+  }, [agentOrders, agentWishes]);
 
   const pendingTotal = useMemo(
     () =>
-      orders.filter((o) => o.status === 'pending').length +
-      buyerWishes.filter((w) => w.status === 'pending').length,
-    [orders, buyerWishes],
+      agentOrders.filter((o) => o.status === 'pending').length +
+      agentWishes.filter((w) => w.status === 'pending').length,
+    [agentOrders, agentWishes],
   );
 
   const roleStatus = useMemo(() => {
@@ -251,7 +254,38 @@ export default function App() {
     }
   }
 
-  function submitQuickAgentQuestion() {
+  async function ensureSignedIn(): Promise<User | null> {
+    if (auth.currentUser) return auth.currentUser;
+    try {
+      const cred = await signInWithGoogle();
+      setAuthUser(cred.user);
+      return cred.user;
+    } catch {
+      showToast('ለመቀጠል እባክዎ በGoogle ይግቡ።');
+      return null;
+    }
+  }
+
+  async function handleHeaderSignIn() {
+    try {
+      const cred = await signInWithGoogle();
+      setAuthUser(cred.user);
+      showToast('በተሳካ ሁኔታ ገብተዋል!', true);
+    } catch {
+      showToast('መግባት አልተቻለም። እባክዎ እንደገና ይሞክሩ።');
+    }
+  }
+
+  async function handleHeaderSignOut() {
+    try {
+      await logOut();
+      showToast('ከመለያዎ ወጥተዋል።');
+    } catch {
+      showToast('መውጣት አልተቻለም።');
+    }
+  }
+
+  async function submitQuickAgentQuestion() {
     if (!activeDetailItem) return;
     const question = agentQuickQuestion.trim();
     if (!question) {
@@ -259,23 +293,29 @@ export default function App() {
       return;
     }
 
-    const newInquiry: Order = {
-      orderId: `INQ-${Math.floor(100 + Math.random() * 900)}`,
-      itemId: activeDetailItem.id,
-      itemTitle: activeDetailItem.title,
-      price: activeDetailItem.price,
-      commission: Math.round(activeDetailItem.price * 0.02),
-      location: activeDetailItem.location,
-      buyerName: 'አቶ ዳዊት በቀለ',
-      buyerPhone: '0916-00-1122',
-      note: `ጥያቄ ለኤጀንት፦ ${question}`,
-      status: 'pending',
-      timestamp: 'አሁን',
-    };
+    const user = await ensureSignedIn();
+    if (!user) return;
 
-    setOrders((prev) => [newInquiry, ...prev]);
-    closeDetailModal();
-    showToast('ጥያቄዎ ለተረጋገጠ ኤጀንት ተልኳል!', true);
+    const phone = buyerPhone.trim() || 'በስልክ ያግኙኝ';
+    try {
+      const res = await authFetch('/api/orders', {
+        method: 'POST',
+        body: JSON.stringify({
+          itemId: activeDetailItem.id,
+          kind: 'inquiry',
+          buyerName: buyerName.trim() || user.displayName || 'ገዢ',
+          buyerPhone: phone,
+          note: `ጥያቄ ለኤጀንት፦ ${question}`,
+        }),
+      });
+      if (!res.ok) throw new Error('Request failed');
+      const data = (await res.json()) as { order: Order };
+      setOrders((prev) => [data.order, ...prev]);
+      closeDetailModal();
+      showToast('ጥያቄዎ ለተረጋገጠ ኤጀንት ተልኳል!', true);
+    } catch {
+      showToast('ጥያቄዎን መላክ አልተቻለም። እባክዎ እንደገና ይሞክሩ።');
+    }
   }
 
   // Direct Buy Order Modal handlers
@@ -287,33 +327,38 @@ export default function App() {
     setSelectedItemForOrder(null);
   }
 
-  function submitBuyerOrder(e: FormEvent<HTMLFormElement>) {
+  async function submitBuyerOrder(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!selectedItemForOrder) return;
 
-    const cleanName = buyerName.trim();
+    const user = await ensureSignedIn();
+    if (!user) return;
+
+    const cleanName = buyerName.trim() || user.displayName || 'ገዢ';
     const cleanPhone = buyerPhone.trim();
     const cleanNote = buyerNote.trim() || 'በአካል ለማየት እና ለመደራደር ዝግጁ ነኝ';
 
-    const newOrder: Order = {
-      orderId: `ORD-${Math.floor(100 + Math.random() * 900)}`,
-      itemId: selectedItemForOrder.id,
-      itemTitle: selectedItemForOrder.title,
-      price: selectedItemForOrder.price,
-      commission: Math.round(selectedItemForOrder.price * 0.02),
-      location: selectedItemForOrder.location,
-      buyerName: cleanName,
-      buyerPhone: cleanPhone,
-      note: cleanNote,
-      status: 'pending',
-      timestamp: 'አሁን',
-    };
-
-    setOrders((prev) => [newOrder, ...prev]);
-    setSelectedItemForOrder(null);
-    setBuyerNote('');
-    showToast('የግዢ ጥያቄዎ ለኤጀንቱ ተልኳል!');
-    setCurrentBottomTab('orders');
+    try {
+      const res = await authFetch('/api/orders', {
+        method: 'POST',
+        body: JSON.stringify({
+          itemId: selectedItemForOrder.id,
+          kind: 'order',
+          buyerName: cleanName,
+          buyerPhone: cleanPhone,
+          note: cleanNote,
+        }),
+      });
+      if (!res.ok) throw new Error('Order failed');
+      const data = (await res.json()) as { order: Order };
+      setOrders((prev) => [data.order, ...prev]);
+      setSelectedItemForOrder(null);
+      setBuyerNote('');
+      showToast('የግዢ ጥያቄዎ ለኤጀንቱ ተልኳል!');
+      setCurrentBottomTab('orders');
+    } catch {
+      showToast('የግዢ ጥያቄዎን መላክ አልተቻለም። እባክዎ እንደገና ይሞክሩ።');
+    }
   }
 
   // Clean Wishlist Modal handlers
@@ -329,93 +374,145 @@ export default function App() {
     setWishlistModalOpen(false);
   }
 
-  function submitBuyerWish(e: FormEvent<HTMLFormElement>) {
+  async function submitBuyerWish(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const parsedBudget = parseInt(wishBudget, 10);
     if (!wishDescription.trim() || Number.isNaN(parsedBudget) || parsedBudget < 1) return;
 
-    const newWish: BuyerWish = {
-      wishId: `WSH-${Math.floor(100 + Math.random() * 900)}`,
-      category: wishCategory,
-      description: wishDescription.trim(),
-      budget: parsedBudget,
-      note: wishNote.trim(),
-      buyerName: 'አቶ ዳዊት በቀለ',
-      buyerPhone: '0916-00-1122',
-      status: 'pending',
-      agentReply: '',
-      timestamp: 'አሁን',
-    };
+    const user = await ensureSignedIn();
+    if (!user) return;
 
-    setBuyerWishes((prev) => [newWish, ...prev]);
-    setWishlistModalOpen(false);
-    setWishDescription('');
-    setWishBudget('');
-    setWishNote('');
-    showToast('ፍላጎትዎ ተመዝግቧል! ኤጀንቶች አፈላልገው ያሳውቁዎታል።', true);
-    setCurrentBottomTab('orders');
+    try {
+      const res = await authFetch('/api/wishes', {
+        method: 'POST',
+        body: JSON.stringify({
+          category: wishCategory,
+          description: wishDescription.trim(),
+          budget: parsedBudget,
+          note: wishNote.trim(),
+          buyerName: buyerName.trim() || user.displayName || 'ገዢ',
+          buyerPhone: buyerPhone.trim() || 'በስልክ ያግኙኝ',
+        }),
+      });
+      if (!res.ok) throw new Error('Wish failed');
+      const data = (await res.json()) as { wish: BuyerWish };
+      setBuyerWishes((prev) => [data.wish, ...prev]);
+      setWishlistModalOpen(false);
+      setWishDescription('');
+      setWishBudget('');
+      setWishNote('');
+      showToast('ፍላጎትዎ ተመዝግቧል! ኤጀንቶች አፈላልገው ያሳውቁዎታል።', true);
+      setCurrentBottomTab('orders');
+    } catch {
+      showToast('ፍላጎትዎን ማስቀመጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።');
+    }
   }
 
   // Seller handler
-  function handlePostItem(e: FormEvent<HTMLFormElement>) {
+  async function handlePostItem(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const parsedPrice = parseInt(itemPrice, 10);
     if (!itemTitle.trim() || Number.isNaN(parsedPrice) || parsedPrice < 1) return;
 
-    const newItem: Listing = {
-      id: Date.now(),
-      title: itemTitle.trim(),
-      price: parsedPrice,
-      category: itemCategory,
-      location: itemLocation,
-      emoji: CATEGORY_EMOJIS[itemCategory] || '📦',
-      condition: 'በሻጭ የቀረበ • በኤጀንት የሚረጋገጥ',
-      specs: `${itemCategory} • ${itemLocation}`,
-      description: itemDesc.trim() || 'በጥሩ ሁኔታ ላይ የሚገኝ፣ በኤጀንት በኩል ለሽያጭ የቀረበ።',
-      sellerCode: 'ሻጭ #AW-NEW (እርስዎ - ማንነቱ ስውር)',
-      isUserPosted: true,
-    };
+    const user = await ensureSignedIn();
+    if (!user) return;
 
-    setListings((prev) => [newItem, ...prev]);
-    setItemCategory('ቤት');
-    setItemPrice('');
-    setItemTitle('');
-    setItemLocation(LOCATIONS[0]);
-    setSellerPhone('0916-44-5566');
-    setItemDesc('');
-    showToast('ዕቃዎ በተሳካ ሁኔታ ገበያ ላይ ወጥቷል!');
+    try {
+      const res = await authFetch('/api/listings', {
+        method: 'POST',
+        body: JSON.stringify({
+          category: itemCategory,
+          price: parsedPrice,
+          title: itemTitle.trim(),
+          location: itemLocation,
+          sellerPhone: sellerPhone.trim(),
+          description: itemDesc.trim(),
+        }),
+      });
+      if (!res.ok) throw new Error('Listing failed');
+      const data = (await res.json()) as { listing: Listing };
+      setListings((prev) => [data.listing, ...prev]);
+      setItemCategory('ቤት');
+      setItemPrice('');
+      setItemTitle('');
+      setItemLocation(LOCATIONS[0]);
+      setSellerPhone('');
+      setItemDesc('');
+      showToast('ዕቃዎ በተሳካ ሁኔታ ገበያ ላይ ወጥቷል!');
+    } catch {
+      showToast('ዕቃዎን መለጠፍ አልተቻለም። እባክዎ እንደገና ይሞክሩ።');
+    }
+  }
+
+  async function loadAgentQueue(passcode: string) {
+    try {
+      const res = await authFetch('/api/agent/queue', {
+        headers: { 'x-agent-code': passcode },
+      });
+      if (!res.ok) return;
+      const data = (await res.json()) as {
+        orders: Order[];
+        wishes: BuyerWish[];
+        label: string;
+      };
+      setAgentOrders(Array.isArray(data.orders) ? data.orders : []);
+      setAgentWishes(Array.isArray(data.wishes) ? data.wishes : []);
+      if (data.label) setAgentLabel(data.label);
+    } catch (error) {
+      console.error('Error loading agent queue:', error);
+    }
   }
 
   // Agent handlers
-  function approveDealByAgent(orderId: string) {
-    setOrders((prev) =>
-      prev.map((order) => (order.orderId === orderId ? { ...order, status: 'verified' } : order)),
-    );
-    showToast(`ትዕዛዝ #${orderId} ተረጋግጧል! ኮሚሽንዎ ተመዝግቧል።`, true);
+  async function approveDealByAgent(orderId: string) {
+    if (!agentSessionCode) return;
+    try {
+      const res = await authFetch(`/api/agent/orders/${encodeURIComponent(orderId)}/verify`, {
+        method: 'PATCH',
+        headers: { 'x-agent-code': agentSessionCode },
+      });
+      if (!res.ok) throw new Error('Verify failed');
+      const data = (await res.json()) as { order: Order };
+      setAgentOrders((prev) =>
+        prev.map((order) => (order.orderId === orderId ? data.order : order)),
+      );
+      setOrders((prev) =>
+        prev.map((order) => (order.orderId === orderId ? data.order : order)),
+      );
+      showToast(`ትዕዛዝ #${orderId} ተረጋግጧል! ኮሚሽንዎ ተመዝግቧል።`, true);
+    } catch {
+      showToast('ትዕዛዙን ማረጋገጥ አልተቻለም።');
+    }
   }
 
-  function matchWishByAgent(wishId: string) {
-    setBuyerWishes((prev) =>
-      prev.map((wish) =>
-        wish.wishId === wishId
-          ? {
-              ...wish,
-              status: 'matched',
-              agentReply:
-                'የሚፈልጉት ዓይነት ዕቃ አለታ ወንዶ ውስጥ ተገኝቷል! በአካል ለማየት ኤጀንቱን ያግኙ (0911-22-3344)።',
-            }
-          : wish,
-      ),
-    );
-    showToast(`ለፍላጎት #${wishId} ምላሽ ተልኳል! ገዢው እንዲያውቀው ተደርጓል።`, true);
+  async function matchWishByAgent(wishId: string) {
+    if (!agentSessionCode) return;
+    try {
+      const res = await authFetch(`/api/agent/wishes/${encodeURIComponent(wishId)}/match`, {
+        method: 'PATCH',
+        headers: { 'x-agent-code': agentSessionCode },
+        body: JSON.stringify({}),
+      });
+      if (!res.ok) throw new Error('Match failed');
+      const data = (await res.json()) as { wish: BuyerWish };
+      setAgentWishes((prev) =>
+        prev.map((wish) => (wish.wishId === wishId ? data.wish : wish)),
+      );
+      setBuyerWishes((prev) =>
+        prev.map((wish) => (wish.wishId === wishId ? data.wish : wish)),
+      );
+      showToast(`ለፍላጎት #${wishId} ምላሽ ተልኳል! ገዢው እንዲያውቀው ተደርጓል።`, true);
+    } catch {
+      showToast('ምላሽ መላክ አልተቻለም።');
+    }
   }
 
   function openAgentAccessModal() {
     setAgentAuthError('');
     setAgentInputCode('');
     setAgentInputConfirmCode('');
-    if (agentAuth) {
-      setAgentInputLabel(agentAuth.label);
+    if (agentLabel) {
+      setAgentInputLabel(agentLabel);
     }
     setAgentModalOpen(true);
   }
@@ -429,6 +526,9 @@ export default function App() {
 
   function lockAgentPortal() {
     setIsAgentUnlocked(false);
+    setAgentSessionCode('');
+    setAgentOrders([]);
+    setAgentWishes([]);
     setCurrentRole('buyer');
     showToast('የኤጀንት ክፍል ተዘግቷል');
   }
@@ -436,6 +536,11 @@ export default function App() {
   async function handleAgentAuthSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setAgentAuthError('');
+
+    if (!authUser) {
+      setAgentAuthError('እባክዎ መጀመሪያ በGoogle ይግቡ።');
+      return;
+    }
 
     const trimmedCode = agentInputCode.trim();
     if (trimmedCode.length < 4) {
@@ -445,33 +550,49 @@ export default function App() {
 
     setIsAgentSubmitting(true);
     try {
-      const codeHash = await hashAgentCode(trimmedCode);
-
-      if (!agentAuth) {
+      if (!agentConfigured) {
         if (trimmedCode !== agentInputConfirmCode.trim()) {
           setAgentAuthError('ሁለቱ የሚስጥር ኮዶች አይመሳሰሉም።');
           return;
         }
         const cleanLabel = agentInputLabel.trim().replace(/^#/, '') || 'AW-04';
-        const record: AgentAuthRecord = { label: cleanLabel, hash: codeHash };
-        try {
-          window.localStorage.setItem(AGENT_AUTH_STORAGE_KEY, JSON.stringify(record));
-        } catch {
-          // Ignore storage quota errors
+        const res = await authFetch('/api/agent/setup', {
+          method: 'POST',
+          body: JSON.stringify({ label: cleanLabel, code: trimmedCode }),
+        });
+        if (!res.ok) {
+          setAgentAuthError('የኤጀንት ኮዱን ማስቀመጥ አልተቻለም።');
+          return;
         }
-        setAgentAuth(record);
+        const data = (await res.json()) as { label: string };
+        setAgentConfigured(true);
+        setAgentLabel(data.label);
+        setAgentSessionCode(trimmedCode);
         setIsAgentUnlocked(true);
         setCurrentRole('agent');
         closeAgentAccessModal();
+        await loadAgentQueue(trimmedCode);
         showToast('የኤጀንት ኮድዎ ተቀምጧል! ወደ ኤጀንት ክፍል ገብተዋል።', true);
       } else {
-        if (codeHash !== agentAuth.hash) {
+        const res = await authFetch('/api/agent/verify', {
+          method: 'POST',
+          body: JSON.stringify({ code: trimmedCode }),
+        });
+        if (res.status === 403) {
           setAgentAuthError('ያስገቡት የሚስጥር ኮድ ትክክል አይደለም።');
           return;
         }
+        if (!res.ok) {
+          setAgentAuthError('መግባት አልተቻለም። እባክዎ እንደገና ይሞክሩ።');
+          return;
+        }
+        const data = (await res.json()) as { label: string };
+        setAgentLabel(data.label);
+        setAgentSessionCode(trimmedCode);
         setIsAgentUnlocked(true);
         setCurrentRole('agent');
         closeAgentAccessModal();
+        await loadAgentQueue(trimmedCode);
         showToast('ወደ ኤጀንት ክፍል በተሳካ ሁኔታ ገብተዋል!', true);
       }
     } catch {
@@ -501,10 +622,27 @@ export default function App() {
               </h1>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-birr-forest/15 text-birr-forest border border-birr-forest/25">
-                <span className="w-1.5 h-1.5 rounded-full bg-birr-forest animate-pulse"></span>
-                አለታ ወንዶ
-              </span>
+              {authUser ? (
+                <button
+                  type="button"
+                  onClick={handleHeaderSignOut}
+                  aria-label="ውጣ"
+                  title={`${authUser.email || 'መለያ'} — ውጣ`}
+                  className="w-7 h-7 rounded-full flex items-center justify-center border bg-birr-forest/15 border-birr-forest/30 text-birr-forest hover:bg-birr-forest/25 text-[11px] font-extrabold transition-all cursor-pointer"
+                >
+                  {(authUser.displayName || authUser.email || 'U').charAt(0).toUpperCase()}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleHeaderSignIn}
+                  aria-label="በGoogle ይግቡ"
+                  title="በGoogle ይግቡ"
+                  className="w-7 h-7 rounded-full flex items-center justify-center border bg-white/65 border-birr-gold/35 text-birr-ink/70 hover:text-birr-forest hover:bg-white transition-all cursor-pointer"
+                >
+                  <i className="fa-solid fa-user text-[10px]"></i>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={isAgentUnlocked ? lockAgentPortal : openAgentAccessModal}
@@ -667,7 +805,21 @@ export default function App() {
 
                   {/* Compact 2-Column Marketplace Grid */}
                   <div id="marketplace-grid" className="grid grid-cols-2 gap-3">
-                    {filteredListings.length === 0 ? (
+                    {listingsLoading ? (
+                      Array.from({ length: 4 }).map((_, idx) => (
+                        <div
+                          key={idx}
+                          className="glass-card rounded-3xl overflow-hidden animate-pulse"
+                        >
+                          <div className="h-28 bg-birr-forest/10" />
+                          <div className="p-3 space-y-2">
+                            <div className="h-3.5 rounded bg-birr-ink/10 w-4/5" />
+                            <div className="h-3 rounded bg-birr-forest/15 w-1/2" />
+                            <div className="h-2.5 rounded bg-birr-ink/10 w-2/3" />
+                          </div>
+                        </div>
+                      ))
+                    ) : filteredListings.length === 0 ? (
                       <div className="col-span-2 glass-card rounded-3xl overflow-hidden fade-in">
                         <div className="birr-security-ribbon"></div>
                         <div className="p-6 text-center">
@@ -1131,7 +1283,7 @@ export default function App() {
                   <div>
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-gradient-to-r from-birr-gold to-birr-goldBright text-birr-ink mb-2">
                       <i className="fa-solid fa-certificate"></i> የተረጋገጠ ኤጀንት #
-                      {agentAuth?.label || 'AW-04'}
+                      {agentLabel || 'AW-04'}
                     </span>
                     <h2 className="text-base font-extrabold">የኤጀንት ማጣሪያ እና ኮሚሽን ቋት</h2>
                     <p className="text-xs text-white/80 mt-0.5">
@@ -1184,7 +1336,7 @@ export default function App() {
                     id="agent-deals-badge"
                     className="px-1.5 py-0.5 rounded-full text-[10px] bg-birr-gold text-birr-ink"
                   >
-                    {orders.length}
+                    {agentOrders.length}
                   </span>
                 </button>
                 <button
@@ -1202,7 +1354,7 @@ export default function App() {
                     id="agent-wishes-badge"
                     className="px-1.5 py-0.5 rounded-full text-[10px] bg-birr-forest text-white"
                   >
-                    {buyerWishes.length}
+                    {agentWishes.length}
                   </span>
                 </button>
               </div>
@@ -1211,7 +1363,12 @@ export default function App() {
               {currentAgentSubTab === 'deals' && (
                 <div id="agent-panel-deals" className="space-y-3">
                   <div id="agent-deals-list" className="space-y-3">
-                    {orders.map((ord) => {
+                    {agentOrders.length === 0 ? (
+                      <div className="glass-card rounded-3xl p-6 text-center text-xs text-birr-ink/70 font-semibold">
+                        እስካሁን የቀረበ የግዢ ጥያቄ የለም።
+                      </div>
+                    ) : (
+                    agentOrders.map((ord) => {
                       const isVerified = ord.status === 'verified';
                       return (
                         <div key={ord.orderId} className="glass-card rounded-3xl p-4 space-y-3">
@@ -1266,7 +1423,8 @@ export default function App() {
                           )}
                         </div>
                       );
-                    })}
+                    })
+                    )}
                   </div>
                 </div>
               )}
@@ -1275,7 +1433,12 @@ export default function App() {
               {currentAgentSubTab === 'wishes' && (
                 <div id="agent-panel-wishes" className="space-y-3">
                   <div id="agent-wishes-list" className="space-y-3">
-                    {buyerWishes.map((w) => {
+                    {agentWishes.length === 0 ? (
+                      <div className="glass-card rounded-3xl p-6 text-center text-xs text-birr-ink/70 font-semibold">
+                        እስካሁን የተመዘገበ የገዢ ፍላጎት የለም።
+                      </div>
+                    ) : (
+                    agentWishes.map((w) => {
                       const isMatched = w.status === 'matched';
                       const estCommission = Math.round(w.budget * 0.02);
                       return (
@@ -1333,7 +1496,8 @@ export default function App() {
                           )}
                         </div>
                       );
-                    })}
+                    })
+                    )}
                   </div>
                 </div>
               )}
@@ -1859,12 +2023,18 @@ export default function App() {
                     id="agent-auth-title"
                     className="text-lg font-extrabold text-birr-ink leading-snug"
                   >
-                    {agentAuth ? 'የኤጀንት መግቢያ' : 'የኤጀንት መለያ ይፍጠሩ'}
+                    {!authUser
+                      ? 'በGoogle ይግቡ'
+                      : agentConfigured
+                        ? 'የኤጀንት መግቢያ'
+                        : 'የኤጀንት መለያ ይፍጠሩ'}
                   </h3>
                   <p className="text-xs text-birr-ink/75 mt-0.5">
-                    {agentAuth
-                      ? 'የኤጀንት ክፍሉን ለመክፈት የግል የሚስጥር ኮድዎን ያስገቡ።'
-                      : 'ይህ ክፍል ለተረጋገጡ ኤጀንቶች ብቻ የተዘጋጀ ነው። ለመጀመር የግል ኮድዎን ያዘጋጁ።'}
+                    {!authUser
+                      ? 'የኤጀንት ክፍሉን ለመክፈት መጀመሪያ በGoogle መለያዎ ይግቡ።'
+                      : agentConfigured
+                        ? 'የኤጀንት ክፍሉን ለመክፈት የግል የሚስጥር ኮድዎን ያስገቡ።'
+                        : 'ይህ ክፍል ለተረጋገጡ ኤጀንቶች ብቻ የተዘጋጀ ነው። ለመጀመር የግል ኮድዎን ያዘጋጁ።'}
                   </p>
                 </div>
                 <button
@@ -1877,92 +2047,105 @@ export default function App() {
                 </button>
               </div>
 
-              <form onSubmit={handleAgentAuthSubmit} className="space-y-3">
-                {!agentAuth && (
-                  <div>
-                    <label
-                      htmlFor="agent-label-input"
-                      className="block text-xs font-bold text-birr-ink mb-1"
-                    >
-                      የኤጀንት መለያ ስም *
-                    </label>
-                    <input
-                      type="text"
-                      id="agent-label-input"
-                      required
-                      value={agentInputLabel}
-                      onChange={(e) => setAgentInputLabel(e.target.value)}
-                      placeholder="ለምሳሌ፡ AW-04"
-                      className="w-full glass-input rounded-xl px-3.5 py-2.5 text-sm text-birr-ink focus:outline-none focus:border-birr-forest"
-                    />
-                  </div>
-                )}
-
-                <div>
-                  <label
-                    htmlFor="agent-code-input"
-                    className="block text-xs font-bold text-birr-ink mb-1"
+              {!authUser ? (
+                <div className="space-y-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleHeaderSignIn}
+                    className="w-full py-3 rounded-xl text-sm font-extrabold bg-gradient-to-r from-birr-ink to-birr-forest text-white shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    የሚስጥር ኮድ {agentAuth ? '*' : '(ቢያንስ 4 ቁጥር/ፊደል) *'}
-                  </label>
-                  <input
-                    type="password"
-                    id="agent-code-input"
-                    required
-                    autoFocus
-                    autoComplete={agentAuth ? 'current-password' : 'new-password'}
-                    value={agentInputCode}
-                    onChange={(e) => setAgentInputCode(e.target.value)}
-                    placeholder="••••"
-                    className="w-full glass-input rounded-xl px-3.5 py-2.5 text-sm text-birr-ink focus:outline-none focus:border-birr-forest"
-                  />
+                    <i className="fa-brands fa-google text-birr-goldBright"></i>
+                    <span>በGoogle ይግቡ</span>
+                  </button>
                 </div>
+              ) : (
+                <form onSubmit={handleAgentAuthSubmit} className="space-y-3">
+                  {!agentConfigured && (
+                    <div>
+                      <label
+                        htmlFor="agent-label-input"
+                        className="block text-xs font-bold text-birr-ink mb-1"
+                      >
+                        የኤጀንት መለያ ስም *
+                      </label>
+                      <input
+                        type="text"
+                        id="agent-label-input"
+                        required
+                        value={agentInputLabel}
+                        onChange={(e) => setAgentInputLabel(e.target.value)}
+                        placeholder="ለምሳሌ፡ AW-04"
+                        className="w-full glass-input rounded-xl px-3.5 py-2.5 text-sm text-birr-ink focus:outline-none focus:border-birr-forest"
+                      />
+                    </div>
+                  )}
 
-                {!agentAuth && (
                   <div>
                     <label
-                      htmlFor="agent-code-confirm"
+                      htmlFor="agent-code-input"
                       className="block text-xs font-bold text-birr-ink mb-1"
                     >
-                      የሚስጥር ኮዱን ያረጋግጡ *
+                      የሚስጥር ኮድ {agentConfigured ? '*' : '(ቢያንስ 4 ቁጥር/ፊደል) *'}
                     </label>
                     <input
                       type="password"
-                      id="agent-code-confirm"
+                      id="agent-code-input"
                       required
-                      autoComplete="new-password"
-                      value={agentInputConfirmCode}
-                      onChange={(e) => setAgentInputConfirmCode(e.target.value)}
+                      autoFocus
+                      autoComplete={agentConfigured ? 'current-password' : 'new-password'}
+                      value={agentInputCode}
+                      onChange={(e) => setAgentInputCode(e.target.value)}
                       placeholder="••••"
                       className="w-full glass-input rounded-xl px-3.5 py-2.5 text-sm text-birr-ink focus:outline-none focus:border-birr-forest"
                     />
                   </div>
-                )}
 
-                {agentAuthError && (
-                  <p className="text-xs font-bold text-birr-crimson bg-birr-crimson/10 border border-birr-crimson/25 rounded-xl px-3 py-2">
-                    {agentAuthError}
-                  </p>
-                )}
+                  {!agentConfigured && (
+                    <div>
+                      <label
+                        htmlFor="agent-code-confirm"
+                        className="block text-xs font-bold text-birr-ink mb-1"
+                      >
+                        የሚስጥር ኮዱን ያረጋግጡ *
+                      </label>
+                      <input
+                        type="password"
+                        id="agent-code-confirm"
+                        required
+                        autoComplete="new-password"
+                        value={agentInputConfirmCode}
+                        onChange={(e) => setAgentInputConfirmCode(e.target.value)}
+                        placeholder="••••"
+                        className="w-full glass-input rounded-xl px-3.5 py-2.5 text-sm text-birr-ink focus:outline-none focus:border-birr-forest"
+                      />
+                    </div>
+                  )}
 
-                <div className="pt-1 flex gap-2.5">
-                  <button
-                    type="button"
-                    onClick={closeAgentAccessModal}
-                    className="w-1/3 py-3 rounded-xl text-sm font-bold bg-white/80 border border-gray-200 text-birr-ink hover:bg-white transition-all cursor-pointer"
-                  >
-                    ይቅር
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={isAgentSubmitting}
-                    className="w-2/3 py-3 rounded-xl text-sm font-extrabold bg-gradient-to-r from-birr-ink to-birr-forest text-white shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
-                  >
-                    <i className="fa-solid fa-key text-birr-goldBright"></i>
-                    <span>{agentAuth ? 'ግባ' : 'አስቀምጥና ግባ'}</span>
-                  </button>
-                </div>
-              </form>
+                  {agentAuthError && (
+                    <p className="text-xs font-bold text-birr-crimson bg-birr-crimson/10 border border-birr-crimson/25 rounded-xl px-3 py-2">
+                      {agentAuthError}
+                    </p>
+                  )}
+
+                  <div className="pt-1 flex gap-2.5">
+                    <button
+                      type="button"
+                      onClick={closeAgentAccessModal}
+                      className="w-1/3 py-3 rounded-xl text-sm font-bold bg-white/80 border border-gray-200 text-birr-ink hover:bg-white transition-all cursor-pointer"
+                    >
+                      ይቅር
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={isAgentSubmitting}
+                      className="w-2/3 py-3 rounded-xl text-sm font-extrabold bg-gradient-to-r from-birr-ink to-birr-forest text-white shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+                    >
+                      <i className="fa-solid fa-key text-birr-goldBright"></i>
+                      <span>{agentConfigured ? 'ግባ' : 'አስቀምጥና ግባ'}</span>
+                    </button>
+                  </div>
+                </form>
+              )}
             </div>
           </div>
         </div>
