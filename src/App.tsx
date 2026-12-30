@@ -1,9 +1,10 @@
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { FormEvent, KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ListingCard } from './components/ListingCard';
+import { ListingMedia } from './components/ListingMedia';
 import {
   CATEGORIES,
   CATEGORY_EMOJIS,
-  CATEGORY_GRADIENTS,
   ITEM_CATEGORIES,
   LOCATIONS,
   formatBirr,
@@ -620,31 +621,54 @@ export default function App() {
 
   return (
     <div className="font-sans antialiased min-h-dvh">
-      {/* Mobile-First App Container */}
-      <div className="w-full max-w-md mx-auto flex flex-col relative">
-        {/* STICKY GLASS HEADER & ROLE SWITCHER */}
-        <header className="sticky top-0 z-30 glass-panel rounded-b-2xl px-3.5 pt-3 pb-2.5 mx-1.5 mt-1.5">
-          <div className="flex items-center justify-between gap-2 mb-1">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="relative w-11 h-11 rounded-2xl bg-[#F6F2E6] border border-birr-gold/40 shadow-2xs overflow-hidden shrink-0">
+      {/* Responsive Luxury App Container (thumb-friendly on mobile, full boutique grid on desktop) */}
+      <div className="w-full max-w-lg sm:max-w-3xl lg:max-w-5xl mx-auto flex flex-col relative">
+        {/* LUXURY DEEP-EMERALD & CHAMPAGNE GOLD HEADER */}
+        <header className="sticky top-0 z-30 luxury-header rounded-b-[26px] px-3.5 sm:px-6 pt-3 pb-2.5 mx-1.5 sm:mx-4 mt-1.5 sm:mt-3">
+          <div className="flex items-center justify-between gap-3">
+            {/* Brand Lockup */}
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#F6F2E6] ring-1 ring-[#E5B94C]/55 shadow-[0_4px_14px_rgba(0,0,0,0.28)] overflow-hidden shrink-0">
                 <img
                   src="/assets/aistudio/Gemini_Generated_Image_51d8d5e916fff7a5_1f7d18f7.jpeg"
                   alt="አለታ ወንዶ ኦንላይን ማርኬት ሎጎ"
                   className="aw-logo-mark-img"
                 />
               </div>
-              <h1 className="text-[17px] font-extrabold text-birr-ink tracking-tight leading-tight min-w-0">
-                አለታ ወንዶ ኦንላይን ማርኬት
-              </h1>
+              <div className="min-w-0">
+                <h1 className="text-[15px] sm:text-[18px] font-extrabold text-[#FAF6EC] tracking-tight leading-tight truncate">
+                  አለታ ወንዶ ኦንላይን ማርኬት
+                </h1>
+                <p className="hidden sm:block text-[11px] text-[#E5CF92]/80 font-medium tracking-wide truncate mt-0.5">
+                  ታማኝ የአካባቢ ገበያ · ማንነቱ ስውር ግብይት
+                </p>
+              </div>
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
+
+            {/* Header Utility Actions (Privacy, Account, Agent Lock) */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setPrivacyInfoOpen((prev) => !prev)}
+                aria-expanded={privacyInfoOpen}
+                aria-label="የግላዊነት መረጃ"
+                title={roleStatus.text}
+                className={`h-8 px-2.5 rounded-full flex items-center gap-1.5 border text-[11px] font-bold transition-all cursor-pointer ${
+                  privacyInfoOpen
+                    ? 'bg-[#E5B94C] text-[#102419] border-[#F3D680]'
+                    : 'bg-white/10 border-[#E5B94C]/35 text-[#F3DFA2] hover:bg-white/18'
+                }`}
+              >
+                <i id="role-status-icon" className={roleStatus.icon}></i>
+                <span className="hidden sm:inline whitespace-nowrap">ስውር</span>
+              </button>
               {authUser ? (
                 <button
                   type="button"
                   onClick={handleHeaderSignOut}
                   aria-label="ውጣ"
                   title={`${authUser.email || 'መለያ'} — ውጣ`}
-                  className="w-7 h-7 rounded-full flex items-center justify-center border bg-birr-forest/15 border-birr-forest/30 text-birr-forest hover:bg-birr-forest/25 text-[11px] font-extrabold transition-all cursor-pointer"
+                  className="w-8 h-8 rounded-full flex items-center justify-center border bg-[#E5B94C]/20 border-[#E5B94C]/55 text-[#F6DF9C] hover:bg-[#E5B94C]/30 text-xs font-extrabold transition-all cursor-pointer"
                 >
                   {(authUser.displayName || authUser.email || 'U').charAt(0).toUpperCase()}
                 </button>
@@ -654,9 +678,9 @@ export default function App() {
                   onClick={handleHeaderSignIn}
                   aria-label="በGoogle ይግቡ"
                   title="በGoogle ይግቡ"
-                  className="w-7 h-7 rounded-full flex items-center justify-center border bg-white/65 border-birr-gold/35 text-birr-ink/70 hover:text-birr-forest hover:bg-white transition-all cursor-pointer"
+                  className="w-8 h-8 rounded-full flex items-center justify-center border bg-white/10 border-[#E5B94C]/30 text-[#FAF6EC]/90 hover:bg-white/20 hover:text-[#F6DF9C] transition-all cursor-pointer"
                 >
-                  <i className="fa-solid fa-user text-[10px]"></i>
+                  <i className="fa-solid fa-user text-[11px]"></i>
                 </button>
               )}
               <button
@@ -664,43 +688,24 @@ export default function App() {
                 onClick={isAgentUnlocked ? lockAgentPortal : openAgentAccessModal}
                 aria-label={isAgentUnlocked ? 'የኤጀንት ክፍል ዝጋ' : 'የኤጀንት መግቢያ'}
                 title={isAgentUnlocked ? 'የኤጀንት ክፍል ዝጋ' : 'የኤጀንት መግቢያ'}
-                className={`w-7 h-7 rounded-full flex items-center justify-center border transition-all cursor-pointer ${
+                className={`w-8 h-8 rounded-full flex items-center justify-center border transition-all cursor-pointer ${
                   isAgentUnlocked
-                    ? 'bg-birr-forest/15 border-birr-forest/35 text-birr-forest hover:bg-birr-forest/25'
-                    : 'bg-white/55 border-birr-gold/30 text-birr-ink/50 hover:text-birr-forest hover:bg-white'
+                    ? 'bg-[#E5B94C] border-[#F3D680] text-[#102419] hover:brightness-105'
+                    : 'bg-white/8 border-white/18 text-[#FAF6EC]/65 hover:text-[#F3DFA2] hover:bg-white/16 hover:border-[#E5B94C]/40'
                 }`}
               >
                 <i
-                  className={`fa-solid ${isAgentUnlocked ? 'fa-lock-open' : 'fa-lock'} text-[10px]`}
+                  className={`fa-solid ${isAgentUnlocked ? 'fa-lock-open' : 'fa-lock'} text-[11px]`}
                 ></i>
               </button>
             </div>
           </div>
-          <div className="flex items-center justify-between gap-2 mt-1">
-            <p className="text-xs text-birr-ink/75 flex items-center gap-1.5 font-semibold truncate">
-              <i className="fa-solid fa-shield-halved text-birr-forest shrink-0"></i>
-              <span className="truncate">ታማኝ የአካባቢ ገበያ • ማንነቱ ስውር ግብይት</span>
-            </p>
-            <button
-              type="button"
-              onClick={() => setPrivacyInfoOpen((prev) => !prev)}
-              aria-expanded={privacyInfoOpen}
-              aria-label="የግላዊነት መረጃ"
-              title={roleStatus.text}
-              className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border transition-all cursor-pointer ${
-                privacyInfoOpen
-                  ? 'bg-birr-ink text-birr-goldBright border-birr-ink'
-                  : 'bg-birr-gold/20 text-birr-ink border-birr-gold/45 hover:bg-birr-gold/30'
-              }`}
-            >
-              <i id="role-status-icon" className={roleStatus.icon}></i>
-              <span>ስውር</span>
-            </button>
-          </div>
 
-          {/* Role Switcher (ገዢ / ሻጭ — ኤጀንት visible ONLY when unlocked by agent) */}
+          <div className="luxury-hairline h-px my-2.5" aria-hidden="true"></div>
+
+          {/* Recessed Brushed-Gold Role Switcher (ገዢ / ሻጭ — ኤጀንት only when unlocked) */}
           <div
-            className={`grid ${isAgentUnlocked ? 'grid-cols-3' : 'grid-cols-2'} gap-1.5 mt-2.5 bg-birr-ink/10 backdrop-blur-md p-1 rounded-2xl border border-white/60`}
+            className={`grid ${isAgentUnlocked ? 'grid-cols-3' : 'grid-cols-2'} gap-1.5 bg-black/25 p-1 rounded-2xl border border-white/10 sm:max-w-sm sm:mx-auto`}
             role="tablist"
           >
             <button
@@ -709,13 +714,13 @@ export default function App() {
               aria-selected={currentRole === 'buyer'}
               onClick={() => setCurrentRole('buyer')}
               id="role-btn-buyer"
-              className={`role-tab py-2 px-2 rounded-xl text-sm transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer ${
+              className={`role-tab py-1.5 px-3 rounded-xl text-[13px] transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
                 currentRole === 'buyer'
-                  ? 'font-extrabold bg-birr-ink text-white shadow-sm'
-                  : 'font-bold text-birr-ink hover:bg-white/50'
+                  ? 'font-extrabold luxury-gold-tab'
+                  : 'font-semibold text-[#FAF6EC]/80 hover:text-[#FAF6EC] hover:bg-white/8'
               }`}
             >
-              <i className="fa-solid fa-bag-shopping text-xs text-birr-goldBright"></i>
+              <i className="fa-solid fa-bag-shopping text-[11px]"></i>
               <span>ገዢ</span>
             </button>
             <button
@@ -724,13 +729,13 @@ export default function App() {
               aria-selected={currentRole === 'seller'}
               onClick={() => setCurrentRole('seller')}
               id="role-btn-seller"
-              className={`role-tab py-2 px-2 rounded-xl text-sm transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer ${
+              className={`role-tab py-1.5 px-3 rounded-xl text-[13px] transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
                 currentRole === 'seller'
-                  ? 'font-extrabold bg-birr-ink text-white shadow-sm'
-                  : 'font-bold text-birr-ink hover:bg-white/50'
+                  ? 'font-extrabold luxury-gold-tab'
+                  : 'font-semibold text-[#FAF6EC]/80 hover:text-[#FAF6EC] hover:bg-white/8'
               }`}
             >
-              <i className="fa-solid fa-store text-xs text-birr-forest"></i>
+              <i className="fa-solid fa-store text-[11px]"></i>
               <span>ሻጭ</span>
             </button>
             {isAgentUnlocked && (
@@ -740,31 +745,36 @@ export default function App() {
                 aria-selected={currentRole === 'agent'}
                 onClick={() => setCurrentRole('agent')}
                 id="role-btn-agent"
-                className={`role-tab py-2 px-2 rounded-xl text-sm transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`role-tab py-1.5 px-3 rounded-xl text-[13px] transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   currentRole === 'agent'
-                    ? 'font-extrabold bg-birr-ink text-white shadow-sm'
-                    : 'font-bold text-birr-ink hover:bg-white/50'
+                    ? 'font-extrabold luxury-gold-tab'
+                    : 'font-semibold text-[#FAF6EC]/80 hover:text-[#FAF6EC] hover:bg-white/8'
                 }`}
               >
-                <i className="fa-solid fa-user-tie text-xs text-birr-gold"></i>
+                <i className="fa-solid fa-user-tie text-[11px]"></i>
                 <span>ኤጀንት</span>
               </button>
             )}
           </div>
 
-          {/* Zero-space floating privacy/role status popover */}
+          {/* Zero-space floating privacy & trust popover */}
           {privacyInfoOpen && (
             <div
               role="status"
-              className="absolute left-3 right-3 top-full mt-1.5 z-40 glass-dark-ink text-white rounded-2xl px-3 py-2.5 flex items-start justify-between gap-2 shadow-xl fade-in"
+              className="absolute left-3 right-3 sm:left-auto sm:right-5 sm:w-80 top-full mt-2 z-40 glass-dark-ink text-white rounded-2xl px-3.5 py-3 flex items-start justify-between gap-2.5 shadow-2xl fade-in"
             >
-              <div className="flex items-start gap-2 min-w-0">
-                <span className="w-5 h-5 rounded-full bg-birr-gold/25 border border-birr-gold/50 flex items-center justify-center text-birr-goldBright shrink-0 mt-0.5">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <span className="w-6 h-6 rounded-full bg-birr-gold/25 border border-birr-gold/50 flex items-center justify-center text-birr-goldBright shrink-0 mt-0.5">
                   <i className={roleStatus.icon}></i>
                 </span>
-                <p id="role-status-text" className="text-[11px] font-bold leading-snug text-white/95">
-                  {roleStatus.text}
-                </p>
+                <div className="min-w-0 space-y-0.5">
+                  <p className="text-[10.5px] font-bold text-[#F3D680]">
+                    ታማኝ የአካባቢ ገበያ · ማንነቱ ስውር ግብይት
+                  </p>
+                  <p id="role-status-text" className="text-[11.5px] font-semibold leading-snug text-white/92">
+                    {roleStatus.text}
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
@@ -800,15 +810,23 @@ export default function App() {
         </div>
 
         {/* MAIN WORKSPACE AREA */}
-        <main className={`px-3.5 pt-3 ${currentRole === 'buyer' ? 'pb-22' : 'pb-6'}`}>
+        <main className={`px-3.5 sm:px-5 pt-3.5 ${currentRole === 'buyer' ? 'pb-24' : 'pb-8'}`}>
           {/* VIEW 1: BUYER WORKSPACE (ገዢ) */}
           {currentRole === 'buyer' && (
             <section id="view-buyer" className="fade-in">
               {/* Sub-view A: Marketplace Feed (ገበያ) */}
               {currentBottomTab === 'market' && (
                 <div id="buyer-tab-market">
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <h2 className="text-base font-extrabold text-birr-ink">ገበያ</h2>
+                  <div className="flex items-center justify-between gap-2 mb-2.5">
+                    <div className="flex items-baseline gap-2 min-w-0">
+                      <h2 className="text-lg font-extrabold text-[#12261B] tracking-tight">ገበያ</h2>
+                      <span
+                        id="listing-count"
+                        className="text-xs font-medium text-[#162E21]/55 tabular-nums whitespace-nowrap"
+                      >
+                        · {filteredListings.length} ዕቃዎች
+                      </span>
+                    </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
@@ -823,24 +841,18 @@ export default function App() {
                         aria-label={searchOpen || searchQuery ? 'ፍለጋ ዝጋ' : 'ፈልግ'}
                         aria-expanded={searchOpen || Boolean(searchQuery)}
                         title={searchOpen || searchQuery ? 'ፍለጋ ዝጋ' : 'ፈልግ'}
-                        className={`w-7 h-7 rounded-full flex items-center justify-center border transition-all cursor-pointer ${
+                        className={`w-8 h-8 rounded-full flex items-center justify-center border transition-all cursor-pointer ${
                           searchOpen || searchQuery
-                            ? 'bg-birr-ink text-birr-goldBright border-birr-ink shadow-xs'
-                            : 'bg-white/70 text-birr-forest border-birr-gold/35 hover:bg-white'
+                            ? 'bg-[#12261B] text-[#F3D680] border-[#12261B] shadow-xs'
+                            : 'bg-[#FFFDF8]/85 text-[#1C3E2B] border-[#C89D3C]/35 hover:bg-white hover:border-[#C89D3C]/65'
                         }`}
                       >
                         <i
                           className={`fa-solid ${
                             searchOpen || searchQuery ? 'fa-xmark' : 'fa-magnifying-glass'
-                          } text-[11px]`}
+                          } text-xs`}
                         ></i>
                       </button>
-                      <span
-                        id="listing-count"
-                        className="text-xs font-bold text-birr-forest bg-white/65 backdrop-blur-xs px-2.5 py-0.5 rounded-full border border-birr-gold/30"
-                      >
-                        {filteredListings.length} ዕቃዎች
-                      </span>
                     </div>
                   </div>
 
@@ -873,8 +885,8 @@ export default function App() {
                     </div>
                   )}
 
-                  {/* Category Filter Pills */}
-                  <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 mb-2.5">
+                  {/* Interactive Category Filter Tabs */}
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 mb-3.5">
                     {CATEGORIES.map((category) => {
                       const isActive = currentCategory === category;
                       return (
@@ -882,10 +894,10 @@ export default function App() {
                           key={category}
                           type="button"
                           onClick={() => setCurrentCategory(category)}
-                          className={`cat-pill shrink-0 px-3.5 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
+                          className={`cat-pill shrink-0 px-3.5 py-1.5 rounded-xl text-xs transition-all whitespace-nowrap cursor-pointer ${
                             isActive
-                              ? 'active font-extrabold bg-birr-ink text-white border border-birr-ink shadow-xs'
-                              : 'font-bold text-birr-ink glass-pill-inactive hover:border-birr-forest'
+                              ? 'active font-extrabold bg-[#12261B] text-[#F3D680] shadow-xs border border-[#12261B]'
+                              : 'font-semibold text-[#162E21]/80 bg-[#FFFDF8]/75 border border-[#C89D3C]/22 hover:border-[#C89D3C]/55 hover:text-[#12261B]'
                           }`}
                         >
                           {category}
@@ -894,24 +906,27 @@ export default function App() {
                     })}
                   </div>
 
-                  {/* Compact 2-Column Marketplace Grid */}
-                  <div id="marketplace-grid" className="grid grid-cols-2 gap-3">
+                  {/* Responsive Luxury Marketplace Grid (2-col mobile, 3-col tablet, 4-col desktop) */}
+                  <div
+                    id="marketplace-grid"
+                    className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"
+                  >
                     {listingsLoading ? (
                       Array.from({ length: 4 }).map((_, idx) => (
                         <div
                           key={idx}
-                          className="glass-card rounded-3xl overflow-hidden animate-pulse"
+                          className="luxury-card rounded-2xl overflow-hidden animate-pulse"
                         >
-                          <div className="h-28 bg-birr-forest/10" />
+                          <div className="aspect-[4/3] bg-[#1C3E2B]/10" />
                           <div className="p-3 space-y-2">
-                            <div className="h-3.5 rounded bg-birr-ink/10 w-4/5" />
-                            <div className="h-3 rounded bg-birr-forest/15 w-1/2" />
-                            <div className="h-2.5 rounded bg-birr-ink/10 w-2/3" />
+                            <div className="h-2.5 rounded bg-[#162E21]/10 w-1/2" />
+                            <div className="h-3.5 rounded bg-[#162E21]/12 w-4/5" />
+                            <div className="h-3.5 rounded bg-[#1C3E2B]/15 w-2/3 mt-2" />
                           </div>
                         </div>
                       ))
                     ) : listingsError ? (
-                      <div className="col-span-2 glass-card rounded-2xl overflow-hidden fade-in">
+                      <div className="col-span-full luxury-card rounded-2xl overflow-hidden fade-in">
                         <div className="birr-security-ribbon"></div>
                         <div className="p-5 text-center">
                           <div className="w-11 h-11 rounded-2xl bg-birr-crimson/10 border border-birr-crimson/25 text-birr-crimson flex items-center justify-center mx-auto mb-2.5">
@@ -935,19 +950,19 @@ export default function App() {
                       </div>
                     ) : filteredListings.length === 0 ? (
                       <>
-                        <div className="col-span-2 glass-card rounded-2xl overflow-hidden fade-in">
+                        <div className="col-span-full luxury-card rounded-2xl overflow-hidden fade-in">
                           <div className="birr-security-ribbon"></div>
-                          <div className="p-4 text-center">
-                            <div className="w-10 h-10 rounded-xl bg-birr-gold/25 border border-birr-gold/45 text-birr-ink flex items-center justify-center mx-auto mb-2">
+                          <div className="p-5 text-center">
+                            <div className="w-10 h-10 rounded-xl bg-birr-gold/20 border border-birr-gold/40 text-birr-ink flex items-center justify-center mx-auto mb-2">
                               <i className="fa-solid fa-wand-magic-sparkles text-base text-birr-forest"></i>
                             </div>
                             <h3 className="text-sm font-extrabold text-birr-ink">
                               የፈለጉት ዕቃ ገበያ ውስጥ አልተገኘም?
                             </h3>
-                            <p className="text-xs text-birr-ink/80 mt-1 leading-relaxed max-w-xs mx-auto">
+                            <p className="text-xs text-birr-ink/75 mt-1 leading-relaxed max-w-xs mx-auto">
                               ፍላጎትዎን እዚህ ያስቀምጡ — ኤጀንቶች አፈላልገው ያገናኙዎታል።
                             </p>
-                            <div className="mt-3 flex gap-2">
+                            <div className="mt-3.5 flex gap-2 max-w-xs mx-auto">
                               {listings.length > 0 && (
                                 <button
                                   type="button"
@@ -955,7 +970,7 @@ export default function App() {
                                     setCurrentCategory('ሁሉም');
                                     setSearchQuery('');
                                   }}
-                                  className="px-3 py-2.5 rounded-xl text-xs font-extrabold bg-white/85 border border-birr-gold/40 text-birr-ink hover:bg-white transition-all shrink-0 cursor-pointer"
+                                  className="px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-white/90 border border-birr-gold/40 text-birr-ink hover:bg-white transition-all shrink-0 cursor-pointer"
                                 >
                                   ሁሉንም አሳይ
                                 </button>
@@ -963,9 +978,9 @@ export default function App() {
                               <button
                                 type="button"
                                 onClick={() => openWishlistModal(searchQuery.trim())}
-                                className="flex-1 bg-gradient-to-r from-birr-ink to-birr-forest hover:brightness-110 text-white font-extrabold py-2.5 px-4 rounded-xl text-xs shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                                className="flex-1 bg-gradient-to-r from-[#12261B] to-[#1C3E2B] hover:brightness-110 text-[#F3D680] font-extrabold py-2.5 px-4 rounded-xl text-xs shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                               >
-                                <i className="fa-solid fa-plus text-birr-goldBright"></i>
+                                <i className="fa-solid fa-plus"></i>
                                 <span>ፍላጎቴን አስቀምጥ</span>
                               </button>
                             </div>
@@ -974,8 +989,8 @@ export default function App() {
 
                         {listings.length > 0 && (
                           <>
-                            <div className="col-span-2 flex items-center justify-between pt-1">
-                              <h3 className="text-xs font-extrabold text-birr-ink/80">
+                            <div className="col-span-full flex items-center justify-between pt-2">
+                              <h3 className="text-xs font-extrabold text-[#12261B]/80">
                                 ሌሎች በገበያ ላይ ያሉ ዕቃዎች
                               </h3>
                               <button
@@ -984,131 +999,47 @@ export default function App() {
                                   setCurrentCategory('ሁሉም');
                                   setSearchQuery('');
                                 }}
-                                className="text-[11px] font-bold text-birr-forest hover:underline cursor-pointer"
+                                className="text-[11px] font-bold text-[#1C3E2B] hover:underline cursor-pointer"
                               >
                                 ሁሉንም ይመልከቱ
                               </button>
                             </div>
-                            {listings.slice(0, 4).map((item) => {
-                              const grad =
-                                CATEGORY_GRADIENTS[item.category] ||
-                                'from-birr-forest/15 via-birr-gold/15 to-birr-sage/15';
-                              return (
-                                <article
-                                  key={`suggested-${item.id}`}
-                                  role="button"
-                                  tabIndex={0}
-                                  onClick={() => openDetailModal(item)}
-                                  onKeyDown={(e) => handleCardKeyDown(e, item)}
-                                  className="glass-card rounded-2xl overflow-hidden cursor-pointer active:scale-[0.98] flex flex-col justify-between group"
-                                >
-                                  <div>
-                                    <div className="birr-security-ribbon"></div>
-                                    <div
-                                      className={`relative h-22 bg-gradient-to-br ${grad} flex items-center justify-center border-b border-birr-gold/25`}
-                                    >
-                                      <span className="text-3xl group-hover:scale-110 transition-transform duration-200 drop-shadow-2xs">
-                                        {item.emoji}
-                                      </span>
-                                      <span className="absolute top-2 right-2 px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-white/85 backdrop-blur-xs text-birr-ink border border-white">
-                                        {item.category}
-                                      </span>
-                                    </div>
-                                    <div className="p-2.5">
-                                      <h3 className="text-[13px] font-extrabold text-birr-ink leading-snug line-clamp-1">
-                                        {item.title}
-                                      </h3>
-                                      <p className="text-[13px] font-extrabold text-birr-forest mt-0.5 tracking-tight">
-                                        {formatBirr(item.price)}
-                                      </p>
-                                    </div>
-                                  </div>
-                                </article>
-                              );
-                            })}
+                            {listings.slice(0, 4).map((item) => (
+                              <ListingCard
+                                key={`suggested-${item.id}`}
+                                item={item}
+                                onSelect={openDetailModal}
+                                onKeyDown={handleCardKeyDown}
+                              />
+                            ))}
                           </>
                         )}
                       </>
                     ) : (
-                      filteredListings.map((item) => {
-                        const grad =
-                          CATEGORY_GRADIENTS[item.category] ||
-                          'from-birr-forest/15 via-birr-gold/15 to-birr-sage/15';
-                        return (
-                          <article
-                            key={item.id}
-                            role="button"
-                            tabIndex={0}
-                            onClick={() => openDetailModal(item)}
-                            onKeyDown={(e) => handleCardKeyDown(e, item)}
-                            className="glass-card rounded-2xl overflow-hidden cursor-pointer active:scale-[0.98] flex flex-col justify-between group"
-                          >
-                            <div>
-                              <div className="birr-security-ribbon"></div>
-
-                              {/* Styled Visual Thumbnail Badge */}
-                              <div
-                                className={`relative h-24 bg-gradient-to-br ${grad} flex items-center justify-center border-b border-birr-gold/25`}
-                              >
-                                <span className="text-4xl group-hover:scale-110 transition-transform duration-200 drop-shadow-2xs">
-                                  {item.emoji}
-                                </span>
-
-                                {/* Top-right Category Tag */}
-                                <span className="absolute top-2 right-2 px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-white/85 backdrop-blur-xs text-birr-ink border border-white">
-                                  {item.category}
-                                </span>
-
-                                {/* Top-left Verified Check Badge */}
-                                <span
-                                  title="በኤጀንት የተረጋገጠ"
-                                  className="absolute top-2 left-2 w-5 h-5 rounded-full bg-birr-forest text-white flex items-center justify-center text-[9px] shadow-2xs"
-                                >
-                                  <i className="fa-solid fa-check"></i>
-                                </span>
-                              </div>
-
-                              {/* Essential Scannable Card Body */}
-                              <div className="p-2.5">
-                                <h3 className="text-[13px] font-extrabold text-birr-ink leading-snug line-clamp-1">
-                                  {item.title}
-                                </h3>
-                                <p className="text-[14px] font-extrabold text-birr-forest mt-1 tracking-tight">
-                                  {formatBirr(item.price)}
-                                </p>
-                              </div>
-                            </div>
-
-                            {/* Compact Neighborhood Footer */}
-                            <div className="px-2.5 pb-2.5 pt-1.5 border-t border-birr-ink/8 flex items-center justify-between gap-1 text-[10px]">
-                              <span className="inline-flex items-center gap-1 font-bold text-birr-ink/80 truncate">
-                                <i className="fa-solid fa-location-dot text-birr-forest text-[9px]"></i>
-                                <span className="truncate">{item.location}</span>
-                              </span>
-                              <span className="text-birr-forest font-extrabold shrink-0 flex items-center gap-0.5">
-                                <span>ዝርዝር</span>
-                                <i className="fa-solid fa-chevron-left text-[8px]"></i>
-                              </span>
-                            </div>
-                          </article>
-                        );
-                      })
+                      filteredListings.map((item) => (
+                        <ListingCard
+                          key={item.id}
+                          item={item}
+                          onSelect={openDetailModal}
+                          onKeyDown={handleCardKeyDown}
+                        />
+                      ))
                     )}
                   </div>
 
-                  {/* Subtle, Non-Cluttering Footer Banner for Buyer Wishlist ("ፍላጎት ማስቀመጫ") */}
+                  {/* Subtle Luxury Footer Banner for Buyer Wishlist ("ፍላጎት ማስቀመጫ") */}
                   {filteredListings.length > 0 && (
                     <div
                       id="wishlist-footer-banner"
-                      className="mt-5 glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3 border-birr-gold/50"
+                      className="mt-5 luxury-card rounded-2xl p-4 flex items-center justify-between gap-3"
                     >
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-xl bg-birr-gold/20 border border-birr-gold/45 text-birr-ink flex items-center justify-center shrink-0">
-                          <i className="fa-solid fa-wand-magic-sparkles text-sm text-birr-forest"></i>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-[#12261B] text-[#F3D680] flex items-center justify-center shrink-0">
+                          <i className="fa-solid fa-wand-magic-sparkles text-sm"></i>
                         </div>
-                        <div>
-                          <p className="text-xs font-extrabold text-birr-ink">የሚፈልጉትን ዕቃ አጡ?</p>
-                          <p className="text-[11px] text-birr-ink/75 font-medium">
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-extrabold text-[#12261B]">የሚፈልጉትን ዕቃ አጡ?</p>
+                          <p className="text-[11px] text-[#162E21]/68 font-medium truncate">
                             ፍላጎትዎን ያስቀምጡ — ኤጀንቶች አፈላልገው ያገናኙዎታል
                           </p>
                         </div>
@@ -1116,7 +1047,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => openWishlistModal('')}
-                        className="shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-birr-ink text-birr-goldBright hover:bg-birr-forest hover:text-white transition-all shadow-xs cursor-pointer"
+                        className="shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold luxury-gold-tab hover:brightness-105 transition-all cursor-pointer whitespace-nowrap"
                       >
                         + ፍላጎት አስቀምጥ
                       </button>
@@ -1696,37 +1627,37 @@ export default function App() {
         {currentRole === 'buyer' && (
           <nav
             id="buyer-bottom-nav"
-            className="fixed bottom-0 left-0 right-0 z-30 px-3 pb-2.5 pt-1 pointer-events-none"
+            className="fixed bottom-0 left-0 right-0 z-30 px-3 pb-3 pt-1 pointer-events-none"
           >
-            <div className="max-w-md mx-auto glass-panel rounded-2xl p-1 grid grid-cols-2 gap-1.5 pointer-events-auto shadow-lg">
+            <div className="max-w-md mx-auto luxury-bottom-nav rounded-2xl p-1 grid grid-cols-2 gap-1.5 pointer-events-auto">
               <button
                 type="button"
                 onClick={() => setCurrentBottomTab('market')}
                 id="nav-btn-market"
-                className={`py-2.5 px-4 rounded-xl text-sm transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                className={`py-2.5 px-4 rounded-xl text-sm transition-all flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap ${
                   currentBottomTab === 'market'
-                    ? 'font-extrabold bg-birr-ink text-white shadow-xs'
-                    : 'font-bold text-birr-ink hover:bg-white/60'
+                    ? 'font-extrabold bg-[#12261B] text-[#F3D680] shadow-xs'
+                    : 'font-bold text-[#12261B]/75 hover:bg-[#12261B]/5'
                 }`}
               >
-                <i className="fa-solid fa-shop text-birr-goldBright"></i>
+                <i className="fa-solid fa-shop text-xs"></i>
                 <span>ገበያ</span>
               </button>
               <button
                 type="button"
                 onClick={() => setCurrentBottomTab('orders')}
                 id="nav-btn-orders"
-                className={`py-2.5 px-4 rounded-xl text-sm transition-all flex items-center justify-center gap-2 relative cursor-pointer ${
+                className={`py-2.5 px-4 rounded-xl text-sm transition-all flex items-center justify-center gap-2 relative cursor-pointer whitespace-nowrap ${
                   currentBottomTab === 'orders'
-                    ? 'font-extrabold bg-birr-ink text-white shadow-xs'
-                    : 'font-bold text-birr-ink hover:bg-white/60'
+                    ? 'font-extrabold bg-[#12261B] text-[#F3D680] shadow-xs'
+                    : 'font-bold text-[#12261B]/75 hover:bg-[#12261B]/5'
                 }`}
               >
-                <i className="fa-solid fa-receipt text-birr-forest"></i>
+                <i className="fa-solid fa-receipt text-xs"></i>
                 <span>ትዕዛዞቼ</span>
                 <span
                   id="orders-badge"
-                  className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-birr-gold text-birr-ink"
+                  className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#E5B94C] text-[#102419] tabular-nums"
                 >
                   {totalBadgeCount}
                 </span>
@@ -1776,21 +1707,18 @@ export default function App() {
 
             {/* Scrollable Detail Content */}
             <div className="px-5 pb-5 overflow-y-auto space-y-3.5">
-              {/* Styled Visual Banner */}
+              {/* Full-Bleed Luxury Photo Banner */}
               <div
                 id="detail-visual-box"
-                className="w-full h-32 rounded-2xl bg-gradient-to-br from-birr-forest/15 via-birr-gold/15 to-birr-sage/20 border border-birr-gold/40 flex flex-col items-center justify-center relative overflow-hidden"
+                className="w-full rounded-2xl overflow-hidden border border-[#C89D3C]/35 relative shadow-sm"
               >
-                <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_center,_#2D5A3C_1px,_transparent_1px)] [background-size:12px_12px]"></div>
-                <span id="detail-emoji" className="text-5xl drop-shadow-xs z-10">
-                  {activeDetailItem.emoji}
-                </span>
-                <span
-                  id="detail-condition-pill"
-                  className="mt-2 z-10 px-3 py-0.5 rounded-full text-[11px] font-extrabold bg-white/85 text-birr-ink border border-birr-gold/35"
-                >
-                  ሁኔታ፦ {activeDetailItem.condition || 'ንጹህ / ዝግጁ'}
-                </span>
+                <ListingMedia item={activeDetailItem} aspectClass="aspect-[16/10]" />
+                <div className="bg-[#FFFDF8] px-3 py-1.5 border-t border-[#C89D3C]/20 flex items-center justify-between text-[11px]">
+                  <span id="detail-condition-pill" className="font-bold text-[#162E21]/80 truncate">
+                    ሁኔታ፦ {activeDetailItem.condition || 'ንጹህ / ዝግጁ'}
+                  </span>
+                  <span className="text-[#1C3E2B] font-extrabold shrink-0">በኤጀንት የተረጋገጠ</span>
+                </div>
               </div>
 
               {/* Title & Price */}

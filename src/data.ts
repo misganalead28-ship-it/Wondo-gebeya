@@ -21,10 +21,10 @@ export const CATEGORY_EMOJIS: Record<ItemCategory, string> = {
 };
 
 export const CATEGORY_GRADIENTS: Record<ItemCategory, string> = {
-  ቤት: 'from-emerald-800/15 via-amber-500/15 to-teal-700/15',
-  መኪና: 'from-amber-600/20 via-emerald-700/15 to-stone-700/15',
-  'ያገለገለ ዕቃ': 'from-teal-700/15 via-yellow-600/15 to-emerald-800/15',
-  ሌሎች: 'from-amber-700/20 via-emerald-800/15 to-amber-500/15',
+  ቤት: 'from-[#0D8A5E] via-[#1FB57F] to-[#D4A434]',
+  መኪና: 'from-[#D97706] via-[#F0B429] to-[#157347]',
+  'ያገለገለ ዕቃ': 'from-[#0891B2] via-[#14B8A6] to-[#1E7F5C]',
+  ሌሎች: 'from-[#B91C1C] via-[#D98A2B] to-[#176B45]',
 };
 
 export const INITIAL_LISTINGS: Listing[] = [
@@ -172,6 +172,21 @@ export const INITIAL_BUYER_WISHES: BuyerWish[] = [
     timestamp: 'ዛሬ',
   },
 ];
+
+export const LISTING_IMAGES: Record<string, string> = {
+  'ባለ 3 ክፍል መኖሪያ ቤት': '/src/assets/images/house_blue_emerald_1798621109163.jpg',
+  'ቶዮታ ቪትዝ 2008': '/src/assets/images/car_blue_emerald_1798621109027.jpg',
+  'የንግድ ሱቅ ቦታ': '/src/assets/images/shop_blue_emerald_1798621110033.jpg',
+  'ባጃጅ ቲቪኤስ 2015': '/src/assets/images/bajaj_blue_emerald_1798621110734.jpg',
+  'ሳምሰንግ S23 ስልክ': '/src/assets/images/phone_blue_emerald_1798621110180.jpg',
+  'ዘመናዊ ሶፋ ሙሉ ሰርቪስ': '/src/assets/images/sofa_blue_emerald_1798621110725.jpg',
+  '500 ካ.ሜ ባዶ ቦታ': '/src/assets/images/land_blue_emerald_1798621124293.jpg',
+  'ላፕቶፕ HP Core i7': '/src/assets/images/laptop_blue_emerald_1798621128177.jpg',
+};
+
+export function getListingImage(title: string): string | null {
+  return LISTING_IMAGES[title.trim()] ?? null;
+}
 
 export function formatBirr(amount: number): string {
   const num = Number(amount) || 0;
