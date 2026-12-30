@@ -25,9 +25,9 @@ export function PWAInstallButton() {
         onClick={handleClick}
         aria-label="አፑን ስልክዎ ላይ ይጫኑ"
         title="አፑን ስልክዎ ላይ ይጫኑ"
-        className="h-8 px-2.5 rounded-full flex items-center gap-1 border bg-[#E5B94C]/95 border-[#F3D680] text-[#072930] text-[11px] font-extrabold hover:brightness-105 active:scale-[0.97] transition-all cursor-pointer shrink-0 shadow-xs"
+        className="h-7 sm:h-8 px-2 sm:px-2.5 rounded-full flex items-center gap-1 border bg-[#E5B94C]/95 border-[#F3D680] text-[#072930] text-[10.5px] sm:text-[11px] font-extrabold hover:brightness-105 active:scale-[0.97] transition-all cursor-pointer shrink-0 shadow-xs"
       >
-        <Download className="w-3.5 h-3.5 stroke-[2.4]" />
+        <Download className="w-3 h-3 sm:w-3.5 sm:h-3.5 stroke-[2.4]" />
         <span className="whitespace-nowrap">ጫን</span>
       </button>
 

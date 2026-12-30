@@ -45,7 +45,6 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
-  const [privacyInfoOpen, setPrivacyInfoOpen] = useState(false);
 
   // Modal 0: Item Detail Drawer
   const [activeDetailItem, setActiveDetailItem] = useState<Listing | null>(null);
@@ -184,10 +183,6 @@ export default function App() {
     }
   }, [searchOpen]);
 
-  useEffect(() => {
-    setPrivacyInfoOpen(false);
-  }, [currentRole]);
-
   function showToast(message: string, isGold = false) {
     setToast({ visible: true, message, isGold });
     if (toastTimerRef.current !== null) {
@@ -233,25 +228,6 @@ export default function App() {
       agentWishes.filter((w) => w.status === 'pending').length,
     [agentOrders, agentWishes],
   );
-
-  const roleStatus = useMemo(() => {
-    if (currentRole === 'seller') {
-      return {
-        icon: 'fa-solid fa-store text-[11px]',
-        text: 'የሻጭ ሁነታ — ንብረትዎን ይለጥፉ፤ ስልክ ቁጥርዎ ከህዝብ ስውር ይሆናል',
-      };
-    }
-    if (currentRole === 'agent') {
-      return {
-        icon: 'fa-solid fa-certificate text-[11px]',
-        text: 'የተረጋገጠ ኤጀንት ሁነታ — ገዢና ሻጭን በማገናኘት የ2% ኮሚሽን ያግኙ',
-      };
-    }
-    return {
-      icon: 'fa-solid fa-user-secret text-[11px]',
-      text: 'ማንነትዎ ስውር ነው — ግብይቱ በተረጋገጠ ኤጀንት በኩል ይፈጸማል',
-    };
-  }, [currentRole]);
 
   // Item Detail Modal handlers
   function openDetailModal(item: Listing) {
@@ -627,10 +603,10 @@ export default function App() {
       <div className="w-full max-w-lg sm:max-w-3xl lg:max-w-5xl mx-auto flex flex-col relative">
         {/* LUXURY DEEP-EMERALD & CHAMPAGNE GOLD HEADER */}
         <header className="sticky top-0 z-30 luxury-header rounded-b-[26px] px-3.5 sm:px-6 pt-3 pb-2.5 mx-1.5 sm:mx-4 mt-1.5 sm:mt-3">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-2 sm:gap-3">
             {/* Brand Lockup */}
-            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-              <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#F6F2E6] ring-1 ring-[#E5B94C]/55 shadow-[0_4px_14px_rgba(0,0,0,0.28)] overflow-hidden shrink-0">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+              <div className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-[#F6F2E6] ring-1 ring-[#E5B94C]/55 shadow-[0_4px_14px_rgba(0,0,0,0.28)] overflow-hidden shrink-0">
                 <img
                   src="/assets/aistudio/Gemini_Generated_Image_51d8d5e916fff7a5_1f7d18f7.jpeg"
                   alt="አለታ ወንዶ ኦንላይን ማርኬት ሎጎ"
@@ -638,7 +614,7 @@ export default function App() {
                 />
               </div>
               <div className="min-w-0">
-                <h1 className="text-[14.5px] sm:text-[18px] font-extrabold text-[#FAF6EC] tracking-tight leading-tight truncate">
+                <h1 className="text-[14px] sm:text-[18px] font-extrabold text-[#FAF6EC] tracking-tight leading-tight truncate">
                   አለታ ወንዶ ኦንላይን ማርኬት
                 </h1>
                 <p className="text-[10px] sm:text-[11.5px] text-[#F3D680]/92 font-semibold tracking-[0.03em] truncate mt-0.5 leading-none">
@@ -647,31 +623,16 @@ export default function App() {
               </div>
             </div>
 
-            {/* Header Utility Actions (Install, Privacy, Account, Agent Lock) */}
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Header Utility Actions (Install, Account, Agent Lock) */}
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               <PWAInstallButton />
-              <button
-                type="button"
-                onClick={() => setPrivacyInfoOpen((prev) => !prev)}
-                aria-expanded={privacyInfoOpen}
-                aria-label="የግላዊነት መረጃ"
-                title={roleStatus.text}
-                className={`h-8 px-2.5 rounded-full flex items-center gap-1.5 border text-[11px] font-bold transition-all cursor-pointer ${
-                  privacyInfoOpen
-                    ? 'bg-[#E5B94C] text-[#072930] border-[#F3D680]'
-                    : 'bg-white/10 border-[#E5B94C]/35 text-[#F3DFA2] hover:bg-white/18'
-                }`}
-              >
-                <i id="role-status-icon" className={roleStatus.icon}></i>
-                <span className="hidden sm:inline whitespace-nowrap">ስውር</span>
-              </button>
               {authUser ? (
                 <button
                   type="button"
                   onClick={handleHeaderSignOut}
                   aria-label="ውጣ"
                   title={`${authUser.email || 'መለያ'} — ውጣ`}
-                  className="w-8 h-8 rounded-full flex items-center justify-center border bg-[#E5B94C]/20 border-[#E5B94C]/55 text-[#F6DF9C] hover:bg-[#E5B94C]/30 text-xs font-extrabold transition-all cursor-pointer"
+                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center border bg-[#E5B94C]/20 border-[#E5B94C]/55 text-[#F6DF9C] hover:bg-[#E5B94C]/30 text-xs font-extrabold transition-all cursor-pointer"
                 >
                   {(authUser.displayName || authUser.email || 'U').charAt(0).toUpperCase()}
                 </button>
@@ -681,9 +642,9 @@ export default function App() {
                   onClick={handleHeaderSignIn}
                   aria-label="በGoogle ይግቡ"
                   title="በGoogle ይግቡ"
-                  className="w-8 h-8 rounded-full flex items-center justify-center border bg-white/10 border-[#E5B94C]/30 text-[#FAF6EC]/90 hover:bg-white/20 hover:text-[#F6DF9C] transition-all cursor-pointer"
+                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center border bg-white/10 border-[#E5B94C]/30 text-[#FAF6EC]/90 hover:bg-white/20 hover:text-[#F6DF9C] transition-all cursor-pointer"
                 >
-                  <i className="fa-solid fa-user text-[11px]"></i>
+                  <i className="fa-solid fa-user text-[10.5px] sm:text-[11px]"></i>
                 </button>
               )}
               <button
@@ -691,14 +652,14 @@ export default function App() {
                 onClick={isAgentUnlocked ? lockAgentPortal : openAgentAccessModal}
                 aria-label={isAgentUnlocked ? 'የኤጀንት ክፍል ዝጋ' : 'የኤጀንት መግቢያ'}
                 title={isAgentUnlocked ? 'የኤጀንት ክፍል ዝጋ' : 'የኤጀንት መግቢያ'}
-                className={`w-8 h-8 rounded-full flex items-center justify-center border transition-all cursor-pointer ${
+                className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center border transition-all cursor-pointer ${
                   isAgentUnlocked
                     ? 'bg-[#E5B94C] border-[#F3D680] text-[#072930] hover:brightness-105'
                     : 'bg-white/8 border-white/18 text-[#FAF6EC]/65 hover:text-[#F3DFA2] hover:bg-white/16 hover:border-[#E5B94C]/40'
                 }`}
               >
                 <i
-                  className={`fa-solid ${isAgentUnlocked ? 'fa-lock-open' : 'fa-lock'} text-[11px]`}
+                  className={`fa-solid ${isAgentUnlocked ? 'fa-lock-open' : 'fa-lock'} text-[10.5px] sm:text-[11px]`}
                 ></i>
               </button>
             </div>
@@ -759,36 +720,6 @@ export default function App() {
               </button>
             )}
           </div>
-
-          {/* Zero-space floating privacy & trust popover */}
-          {privacyInfoOpen && (
-            <div
-              role="status"
-              className="absolute left-3 right-3 sm:left-auto sm:right-5 sm:w-80 top-full mt-2 z-40 glass-dark-ink text-white rounded-2xl px-3.5 py-3 flex items-start justify-between gap-2.5 shadow-2xl fade-in"
-            >
-              <div className="flex items-start gap-2.5 min-w-0">
-                <span className="w-6 h-6 rounded-full bg-birr-gold/25 border border-birr-gold/50 flex items-center justify-center text-birr-goldBright shrink-0 mt-0.5">
-                  <i className={roleStatus.icon}></i>
-                </span>
-                <div className="min-w-0 space-y-0.5">
-                  <p className="text-[10.5px] font-bold text-[#F3D680]">
-                    ታማኝ የአካባቢ ገበያ · ማንነቱ ስውር ግብይት
-                  </p>
-                  <p id="role-status-text" className="text-[11.5px] font-semibold leading-snug text-white/92">
-                    {roleStatus.text}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPrivacyInfoOpen(false)}
-                aria-label="ዝጋ"
-                className="text-white/70 hover:text-white shrink-0 px-1 cursor-pointer"
-              >
-                <i className="fa-solid fa-xmark text-xs"></i>
-              </button>
-            </div>
-          )}
         </header>
 
         {/* Non-Intrusive Toast Notification */}
